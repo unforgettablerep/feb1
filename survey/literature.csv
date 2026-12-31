@@ -51,6 +51,32 @@
 鲁棒性、跨变量、测试时适应、检索,2609.32187,Rethinking Cross-Channel Importance in Time-Series Forecasting,2026-09-26,,https://arxiv.org/abs/2609.32187
 鲁棒性、跨变量、测试时适应、检索,2610.12232,Training on the Future: A Delay-Aware Audit of Test-Time Adaptation for Time-Series Forecasting,2026-10-08,"34 pages, 9 figures. Code and cached results: https://github.com/Xodios/TRAINING-ON-THE-FUTURE-A-DELAY-AWARE-A",https://arxiv.org/abs/2610.12232
 鲁棒性、跨变量、测试时适应、检索,2609.20193,When Does Retrieval Help Time-Series Forecasting?,2026-07-29,,https://arxiv.org/abs/2609.20193
+缺测、迟到与停传（应用侧）,2612.21592,PatchMend: Backbone-Preserving Representation Adaptation for PatchTST under Block Missingness,2026-12-14,"29 pages (16 pages main text and 13 pages supplementary material), 4 figures",https://arxiv.org/abs/2612.21592
+缺测、迟到与停传（应用侧）,2503.20410,Learning Data-Driven Uncertainty Set Partitions for Robust and Adaptive Energy Forecasting with Missing Data,2025-03-26,"Revised version, submitted to IEEE-TSG",https://arxiv.org/abs/2503.20410
+缺测、迟到与停传（应用侧）,2506.13064,CoIFNet: A Unified Framework for Multivariate Time Series Forecasting with Missing Values,2025-06-16,,https://arxiv.org/abs/2506.13064
+缺测、迟到与停传（应用侧）,2503.00900,S4M: S4 for multivariate time series forecasting with Missing values,2025-03-02,,https://arxiv.org/abs/2503.00900
+缺测、迟到与停传（应用侧）,2509.23494,Revisiting Multivariate Time Series Forecasting with Missing Values,2025-09-27,,https://arxiv.org/abs/2509.23494
+缺测、迟到与停传（应用侧）,2506.12459,Merlin: Multi-View Representation Learning for Robust Multivariate Time Series Forecasting with Unfixed Missing Rates,2025-06-14,Accepted by SIGKDD 2025 (Research Track),https://arxiv.org/abs/2506.12459
+缺测、迟到与停传（应用侧）,2206.12626,Multi-Variate Time Series Forecasting on Variable Subsets,2022-06-25,,https://arxiv.org/abs/2206.12626
+缺测、迟到与停传（应用侧）,2411.09928,Is Precise Recovery Necessary? A Task-Oriented Imputation Approach for Time Series Forecasting on Variable Subset,2024-11-15,,https://arxiv.org/abs/2411.09928
+缺测、迟到与停传（应用侧）,2405.11333,GinAR: An End-To-End Multivariate Time Series Forecasting Model Suitable for Variable Missing,2024-05-18,Accepted by KDD 2024 (Research track),https://arxiv.org/abs/2405.11333
+缺测、迟到与停传（应用侧）,2509.07725,IBN: An Interpretable Bidirectional-Modeling Network for Multivariate Time Series Forecasting with Variable Missing,2025-09-09,,https://arxiv.org/abs/2509.07725
+缺测、迟到与停传（应用侧）,2611.06612,From Reconstruction to Imputation: Test-Time Optimization for Missing Time-Series Channels,2026-11-04,,https://arxiv.org/abs/2611.06612
+缺测、迟到与停传（应用侧）,2410.06652,Task-oriented Time Series Imputation Evaluation via Generalized Representers,2024-10-09,"22 pages, 9 figures, 38th Conference on Neural Information Processing Systems (NeurIPS 2024)",https://arxiv.org/abs/2410.06652
+缺测、迟到与停传（应用侧）,2607.05452,"Exogenous Dropout: A Simple, Strong Baseline for Corruption-Robust Time Series Forecasting with Covariates",2026-07-05,"21 pages, 4 figures, 6 tables",https://arxiv.org/abs/2607.05452
+缺测、迟到与停传（应用侧）,2606.13571,Existence Precedes Value: Joint Modeling of Observational Existence and Evolving States in Time Series Forecasting,2026-06-11,,https://arxiv.org/abs/2606.13571
+缺测、迟到与停传（应用侧）,2202.08516,SAITS: Self-Attention-based Imputation for Time Series,2022-02-17,This paper has been published in the journal Expert Systems with Applications. The DOI link is https://doi.org,https://arxiv.org/abs/2202.08516
+缺测、迟到与停传（应用侧）,2107.03502,CSDI: Conditional Score-based Diffusion Models for Probabilistic Time Series Imputation,2021-07-07,NeurIPS 2021,https://arxiv.org/abs/2107.03502
+先补后测的理论,2106.00311,What's a good imputation to predict with missing values?,2021-06-01,,https://arxiv.org/abs/2106.00311
+先补后测的理论,2407.19804,Imputation for prediction: beware of diminishing returns,2024-07-29,,https://arxiv.org/abs/2407.19804
+先补后测的理论,2002.00658,Linear predictor on linearly-generated data with missing values: non consistency and solutions,2020-02-03,,https://arxiv.org/abs/2002.00658
+先补后测的理论,2007.01627,NeuMiss networks: differentiable programming for supervised learning with missing values,2020-07-03,,https://arxiv.org/abs/2007.01627
+先补后测的理论,1902.06931,On the consistency of supervised learning with missing values,2019-02-19,,https://arxiv.org/abs/1902.06931
+先补后测的理论,2001.09180,Imputation for High-Dimensional Linear Regression,2020-01-24,,https://arxiv.org/abs/2001.09180
+先补后测的理论,2301.13585,Naive imputation implicitly regularizes high-dimensional linear models,2023-01-31,,https://arxiv.org/abs/2301.13585
+先补后测的理论,2104.03158,Simple Imputation Rules for Prediction with Missing Data: Contrasting Theoretical Guarantees with Empirical Performance,2021-04-07,,https://arxiv.org/abs/2104.03158
+周期记忆、检索与权重插值（T-Mamba 第二版用到）,2505.04163,Retrieval Augmented Time Series Forecasting,2025-05-07,,https://arxiv.org/abs/2505.04163
+周期记忆、检索与权重插值（T-Mamba 第二版用到）,2109.01903,Robust fine-tuning of zero-shot models,2021-09-04,CVPR 2022,https://arxiv.org/abs/2109.01903
 论文库中有 arXiv 版本的论文,2403.14735,Foundation Models for Time Series Analysis: A Tutorial and Survey,2024-03-21,In Proceedings of the 30th ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD'24),https://arxiv.org/abs/2403.14735
 论文库中有 arXiv 版本的论文,2310.01728,Time-LLM: Time Series Forecasting by Reprogramming Large Language Models,2023-10-03,Accepted by the 12th International Conference on Learning Representations (ICLR 2024),https://arxiv.org/abs/2310.01728
 论文库中有 arXiv 版本的论文,2406.16964,Are Language Models Actually Useful for Time Series Forecasting?,2024-06-22,Accepted to NeurIPS 2024 (Spotlight),https://arxiv.org/abs/2406.16964
