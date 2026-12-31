@@ -111,9 +111,9 @@ def incomplete():
     print(f'| 训练段的缺法 | 协方差只用同时观测到的值 | 迭代修补 {rounds[-1]} 轮 |\n|---|---|---|')
     for k, label in zip(names[1:], ('缺 30%，成块', '缺 60%，成块', '缺 60%，零散')):
         print(f'| {label} | ' + ' | '.join(pct(100 * (math.exp(sum(math.log(1 + v[(k, r)] / 100) for v in done.values()) / len(done)) - 1)) for r in (rounds[0], rounds[-1])) + ' |')
-    print(f'\n  {len(done)} data sets: ' + ', '.join(done))
+    print('\n| 数据集 | 缺 30%，成块 | 缺 60%，成块 | 缺 60%，零散 |\n|---|---|---|---|')
     for d, v in done.items():
-        print(f'  {d:9s} ' + '  '.join(f'{k}: {pct(v[(k, rounds[0])])} -> {pct(v[(k, rounds[-1])])}' for k in names[1:]))
+        print(f'| {d} | ' + ' | '.join(f'{pct(v[(k, rounds[0])])} → {pct(v[(k, rounds[-1])])}' for k in names[1:]) + ' |')
 
 
 def cost():
