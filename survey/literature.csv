@@ -1,0 +1,60 @@
+﻿主题,arXiv 编号,题名,首次提交,作者在 arXiv 上的备注（录用信息等）,链接
+归一化与水平,2409.18479,CycleNet: Enhancing Time Series Forecasting through Modeling Periodic Patterns,2024-09-27,NeurIPS 2024 Spotlight,https://arxiv.org/abs/2409.18479
+归一化与水平,2602.10847,Enhancing Multivariate Time Series Forecasting with Global Temporal Retrieval,2026-02-11,ICLR 2026,https://arxiv.org/abs/2602.10847
+归一化与水平,2609.36453,Channel-Dependent State Space Model for Multivariate Time Series Forecasting,2026-09-29,,https://arxiv.org/abs/2609.36453
+归一化与水平,2605.13678,Three-Stage Learning Unlocks Strong Performance in Simple Models for Long-Term Time Series Forecasting,2026-05-13,,https://arxiv.org/abs/2605.13678
+归一化与水平,2509.23597,Characteristic Root Analysis and Regularization for Linear Time Series Forecasting,2025-09-28,Accepted for publication at ICLR 2026,https://arxiv.org/abs/2509.23597
+归一化与水平,2603.11869,On the Role of Reversible Instance Normalization,2026-03-12,,https://arxiv.org/abs/2603.11869
+归一化与水平,2605.10823,NoRIN: Backbone-Adaptive Reversible Normalization for Time-Series Forecasting,2026-05-11,"8 pages, 2 figures",https://arxiv.org/abs/2605.10823
+归一化与水平,2606.01339,FreqLite: A Lightweight Frequency-Decomposed Linear Model with Adaptive Reversible Normalization for Robust Long-Term Time-Series Forecasting,2026-05-31,"26 pages, 5 figures",https://arxiv.org/abs/2606.01339
+归一化与水平,2605.14551,SeesawNet: Towards Non-stationary Time Series Forecasting with Balanced Modeling of Common and Specific Dependencies,2026-05-14,"Accepted by IJCAI-ECAI 2026, the 35th International Joint Conference on Artificial Intelligence. Code is at ht",https://arxiv.org/abs/2605.14551
+归一化与水平,2602.17122,TIFO: Time-Invariant Frequency Operator for Stationarity-Aware Representation Learning in Time Series,2026-02-19,"Extended version of the paper accepted at KDD 2027. 24 pages. v2: revised text, experiments, and author list",https://arxiv.org/abs/2602.17122
+归一化与水平,2511.12945,APT: Affine Prototype-Timestamp For Time Series Forecasting Under Distribution Shift,2025-11-17,,https://arxiv.org/abs/2511.12945
+归一化与水平,2409.19718,Evolving Multi-Scale Normalization for Time Series Forecasting under Distribution Shifts,2024-09-29,,https://arxiv.org/abs/2409.19718
+归一化与水平,2401.16777,IN-Flow: Instance Normalization Flow for Non-stationary Time Series Forecasting,2024-01-30,Accepted by KDD 2025,https://arxiv.org/abs/2401.16777
+归一化与水平,2603.17436,TimeAPN: Adaptive Amplitude-Phase Non-Stationarity Normalization for Time Series Forecasting,2026-03-18,,https://arxiv.org/abs/2603.17436
+归一化与水平,2605.00466,PAMod: Modeling Cyclical Shifts via Phase-Amplitude Modulation for Non-stationary Time Series Forecasting,2026-05-01,,https://arxiv.org/abs/2605.00466
+归一化与水平,2608.28134,Learning to Difference: Adaptive Reversible Differencing (AdaRDiff) for Time Series Forecasting,2026-08-28,Accepted at AAAI-27 (Main Technical Track). Extended version with appendix,https://arxiv.org/abs/2608.28134
+归一化与水平,2510.04667,Noise or Signal? Deconstructing Contradictions and An Adaptive Remedy for Reversible Normalization in Time Series Forecasting,2025-10-06,"9pages, 6 figures",https://arxiv.org/abs/2510.04667
+归一化与水平,2606.09954,Does Normalization Choice Matter for Causal Large Time-Series Models?,2026-06-08,,https://arxiv.org/abs/2606.09954
+归一化与水平,2512.02833,A Comparative Study on How Data Normalization Affects Zero-Shot Generalization in Time Series Foundation Models,2025-12-02,,https://arxiv.org/abs/2512.02833
+归一化与水平,2605.17689,Do Stationarity Transformations Actually Improve Time Series Forecasts? A Controlled Experimental Evaluation,2026-05-17,,https://arxiv.org/abs/2605.17689
+有限样本偏差（计量）,2302.13455,Nickell Bias in Panel Local Projection: Financial Crises Are Worse Than You Think,2023-02-27,,https://arxiv.org/abs/2302.13455
+有限样本偏差（计量）,2410.09825,Nickell Meets Stambaugh: A Tale of Two Biases in Panel Predictive Regressions,2024-10-13,,https://arxiv.org/abs/2410.09825
+训练损失,2402.02399,FreDF: Learning to Forecast in the Frequency Domain,2024-02-04,Accepted by ICLR 2025,https://arxiv.org/abs/2402.02399
+训练损失,2505.17847,Time-o1: Time-Series Forecasting Needs Transformed Label Alignment,2025-05-23,Accepted as poster in NeurIPS 2025,https://arxiv.org/abs/2505.17847
+训练损失,2511.00053,Quadratic Direct Forecast for Training Multi-Step Time-Series Forecast Models,2025-10-28,Accepted by ICLR 2026,https://arxiv.org/abs/2511.00053
+训练损失,2512.18610,The Procrustean Bed of Point-Wise Losses: Distribution Bias in Time Series Forecasting and Imputation,2025-12-21,"56 pages, 20 figures, 13 tables. Code is available at https://github.com/RongyaoCai/DistBias",https://arxiv.org/abs/2512.18610
+训练损失,2610.07324,Scale-Invariant Training for Time Series Foundation Models,2026-10-05,ICLR 2027,https://arxiv.org/abs/2610.07324
+训练损失,2612.31595,"RNAD: A Regime-Normalized, Tail-Robust and Direction-Aware Loss for Deep Time-Series Forecasting",2026-10-31,,https://arxiv.org/abs/2612.31595
+训练损失,2608.05742,Multivariate Time Series Forecasting needs Cross Variable Loss,2026-08-06,This paper has been accepted by NeurIPS 2026,https://arxiv.org/abs/2608.05742
+骨干模型,2505.08550,OLinear: A Linear Model for Time Series Forecasting in Orthogonally Transformed Domain,2025-05-12,,https://arxiv.org/abs/2505.08550
+骨干模型,2505.12917,Temporal Query Network for Efficient Multivariate Time Series Forecasting,2025-05-19,ICML 2025,https://arxiv.org/abs/2505.12917
+骨干模型,2511.08396,EMAformer: Enhancing Transformer through Embedding Armor for Time Series Forecasting,2025-11-11,"14 pages, 9 figures, 6 tables, accepted by AAAI2026",https://arxiv.org/abs/2511.08396
+骨干模型,2310.06625,iTransformer: Inverted Transformers Are Effective for Time Series Forecasting,2023-10-10,,https://arxiv.org/abs/2310.06625
+骨干模型,2211.14730,A Time Series is Worth 64 Words: Long-term Forecasting with Transformers,2022-11-27,Accepted by ICLR 2023,https://arxiv.org/abs/2211.14730
+骨干模型,2405.14616,TimeMixer: Decomposable Multiscale Mixing for Time Series Forecasting,2024-05-23,,https://arxiv.org/abs/2405.14616
+骨干模型,2402.19072,TimeXer: Empowering Transformers for Time Series Forecasting with Exogenous Variables,2024-02-29,,https://arxiv.org/abs/2402.19072
+骨干模型,2412.10859,DUET: Dual Clustering Enhanced Multivariate Time Series Forecasting,2024-12-14,Accepted by KDD 2025 research track,https://arxiv.org/abs/2412.10859
+骨干模型,2412.17323,xPatch: Dual-Stream Time Series Forecasting with Exponential Seasonal-Trend Decomposition,2024-12-23,,https://arxiv.org/abs/2412.17323
+骨干模型,2305.12095,CARD: Channel Aligned Robust Blend Transformer for Time Series Forecasting,2023-05-20,ICLR 2024,https://arxiv.org/abs/2305.12095
+骨干模型,2410.16032,TimeMixer++: A General Time Series Pattern Machine for Universal Predictive Analysis,2024-10-21,Accepted by the 13th International Conference on Learning Representations (ICLR 2025),https://arxiv.org/abs/2410.16032
+骨干模型,2403.11144,Is Mamba Effective for Time Series Forecasting?,2024-03-17,,https://arxiv.org/abs/2403.11144
+评测与基准批评,2512.22702,Position: Current Benchmarking Hinders Real Progress in Deep Learning for Time Series Forecasting,2025-12-27,ICML 2026,https://arxiv.org/abs/2512.22702
+评测与基准批评,2502.14045,There are no Champions in Supervised Long-Term Time Series Forecasting,2025-02-19,Accepted at TMLR,https://arxiv.org/abs/2502.14045
+评测与基准批评,2603.15506,Seeking SOTA: Time-Series Forecasting Must Adopt Taxonomy-Specific Evaluation to Dispel Illusory Gains,2026-03-16,"v2 clarifies Transformer temporal-order claims, strengthens benchmark-selection and metric guidance, corrects ",https://arxiv.org/abs/2603.15506
+评测与基准批评,2603.08156,Are We Winning the Wrong Game? Revisiting Evaluation Practices for Long-Term Time Series Forecasting,2026-03-09,First draft,https://arxiv.org/abs/2603.08156
+评测与基准批评,2605.26562,Beyond Holistic Models: Systematic Component-level Benchmarking of Deep Multivariate Time-Series Forecasting,2026-05-26,accepted by KDD 2026 Datasets and Benchmarks Track,https://arxiv.org/abs/2605.26562
+评测与基准批评,2605.01231,CombinationTS: A Modular Framework for Understanding Time-Series Forecasting Models,2026-05-02,Accepted by ICML 2026 main track. Code available at https://github.com/BenchCouncil/CombinationTS,https://arxiv.org/abs/2605.01231
+鲁棒性、跨变量、测试时适应、检索,2606.18539,TS-Fault: Benchmarking Time Series Forecasters Against Structural Faults,2026-06-16,,https://arxiv.org/abs/2606.18539
+鲁棒性、跨变量、测试时适应、检索,2609.32656,MixBench-TS: A Multivariate Time Series Forecasting Benchmark Where Channel Mixing Pays Off,2026-09-26,"29 pages, 4 figures",https://arxiv.org/abs/2609.32656
+鲁棒性、跨变量、测试时适应、检索,2609.32187,Rethinking Cross-Channel Importance in Time-Series Forecasting,2026-09-26,,https://arxiv.org/abs/2609.32187
+鲁棒性、跨变量、测试时适应、检索,2610.12232,Training on the Future: A Delay-Aware Audit of Test-Time Adaptation for Time-Series Forecasting,2026-10-08,"34 pages, 9 figures. Code and cached results: https://github.com/Xodios/TRAINING-ON-THE-FUTURE-A-DELAY-AWARE-A",https://arxiv.org/abs/2610.12232
+鲁棒性、跨变量、测试时适应、检索,2609.20193,When Does Retrieval Help Time-Series Forecasting?,2026-07-29,,https://arxiv.org/abs/2609.20193
+论文库中有 arXiv 版本的论文,2403.14735,Foundation Models for Time Series Analysis: A Tutorial and Survey,2024-03-21,In Proceedings of the 30th ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD'24),https://arxiv.org/abs/2403.14735
+论文库中有 arXiv 版本的论文,2310.01728,Time-LLM: Time Series Forecasting by Reprogramming Large Language Models,2023-10-03,Accepted by the 12th International Conference on Learning Representations (ICLR 2024),https://arxiv.org/abs/2310.01728
+论文库中有 arXiv 版本的论文,2406.16964,Are Language Models Actually Useful for Time Series Forecasting?,2024-06-22,Accepted to NeurIPS 2024 (Spotlight),https://arxiv.org/abs/2406.16964
+论文库中有 arXiv 版本的论文,2608.08675,Efficient Test-Time Scaling for LLM-based Time Series Forecasting,2026-08-09,Accepted at KDD 2026 (Oral),https://arxiv.org/abs/2608.08675
+论文库中有 arXiv 版本的论文,2506.00432,Channel Normalization for Time Series Channel Identification,2025-05-31,ICML 2025,https://arxiv.org/abs/2506.00432
+论文库中有 arXiv 版本的论文,2509.03852,MillGNN: Learning Multi-Scale Lead-Lag Dependencies for Multi-Variate Time Series Forecasting,2025-09-04,Accepted by CIKM 2025,https://arxiv.org/abs/2509.03852
+论文库中有 arXiv 版本的论文,1706.03762,Attention Is All You Need,2017-06-12,"15 pages, 5 figures",https://arxiv.org/abs/1706.03762
