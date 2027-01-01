@@ -89,3 +89,28 @@
 论文库中有 arXiv 版本的论文,2506.00432,Channel Normalization for Time Series Channel Identification,2025-05-31,ICML 2025,https://arxiv.org/abs/2506.00432
 论文库中有 arXiv 版本的论文,2509.03852,MillGNN: Learning Multi-Scale Lead-Lag Dependencies for Multi-Variate Time Series Forecasting,2025-09-04,Accepted by CIKM 2025,https://arxiv.org/abs/2509.03852
 论文库中有 arXiv 版本的论文,1706.03762,Attention Is All You Need,2017-06-12,"15 pages, 5 figures",https://arxiv.org/abs/1706.03762
+面向预测的压缩与传输,2611.11913,CHORD: Multi-resolution Compression for Multimodal Time Series,2026-11-09,,https://arxiv.org/abs/2611.11913
+面向预测的压缩与传输,2506.00614,Predictability-Aware Compression and Decompression Framework for Multichannel Time Series Data with Latent Seasonality,2025-05-31,"17 pages,3 figures",https://arxiv.org/abs/2506.00614
+面向预测的压缩与传输,2607.19590,Learning to Transmit: Volatility-Aware Predictive Communication for Energy-Efficient IoT Networks,2026-07-21,,https://arxiv.org/abs/2607.19590
+面向预测的压缩与传输,2501.14432,CAMEO: Autocorrelation-Preserving Line Simplification for Lossy Time Series Compression,2025-01-24,"14 pages, 13 figures",https://arxiv.org/abs/2501.14432
+面向预测的压缩与传输,2505.02606,Data Compression for Time Series Modelling: A Case Study of Smart Grid Demand Forecasting,2025-05-05,,https://arxiv.org/abs/2505.02606
+面向预测的压缩与传输,2609.06008,Cadence: Error-Bounded Lossy Compression of Demand Time Series with a Time-Series Foundation Model,2026-09-05,10 pages,https://arxiv.org/abs/2609.06008
+面向预测的压缩与传输,2109.14675,Data Sharing and Compression for Cooperative Networked Control,2021-09-29,Accepted by 35th Conference on Neural Information Processing Systems (NeurIPS 2021),https://arxiv.org/abs/2109.14675
+面向预测的压缩与传输,2106.10800,Lossy Compression for Lossless Prediction,2021-06-21,Accepted at NeurIPS 2021,https://arxiv.org/abs/2106.10800
+面向预测的压缩与传输,2102.04170,Learning Task-Oriented Communication for Edge Inference: An Information Bottleneck Approach,2021-02-08,This paper was accepted to the IEEE JSAC Series on Machine Learning for Communications and Networks and will be published in Jan 2022,https://arxiv.org/abs/2102.04170
+面向预测的压缩与传输,2103.04505,Split Computing and Early Exiting for Deep Learning Applications: Survey and Research Challenges,2021-03-08,Accepted to ACM Computing Surveys (CSUR),https://arxiv.org/abs/2103.04505
+面向预测的压缩与传输,2609.14036,Real-World Deployment and Performance Characterisation of Fog-Based Deep Learning for Cold-Chain Temperature Prediction over LoRaWAN,2026-09-12,"7 pages, 4 figures",https://arxiv.org/abs/2609.14036
+面向预测的压缩与传输,2402.16412,TOTEM: TOkenized Time Series EMbeddings for General Time Series Analysis,2024-02-26,"Accepted to TMLR (12/24), 33 pages. TMLR link: https://openreview.net/pdf?id=QlTLkH6xRC",https://arxiv.org/abs/2402.16412
+面向预测的压缩与传输,2405.20761,Share Secrets for Privacy: Confidential Forecasting with Vertical Federated Learning,2024-05-31,"Accepted at the 20th International Conference on Availability, Reliability and Security (ARES 2025)",https://arxiv.org/abs/2405.20761
+面向预测的压缩与传输,2605.08343,Private Vertical Federated Inference for Time-Series,2026-05-08,,https://arxiv.org/abs/2605.08343
+面向预测的压缩与传输,2512.19177,Semantic Communication for Rate-Limited Closed-Loop Distributed Communication-Sensing-Control Systems,2025-12-22,"13 pages, 18 figures. This work has been submitted to the IEEE for possible publication",https://arxiv.org/abs/2512.19177
+面向预测的压缩与传输,2511.11038,SemanticNN: Compressive and Error-Resilient Semantic Offloading for Extremely Weak Devices,2025-11-14,,https://arxiv.org/abs/2511.11038
+面向预测的压缩与传输,2509.24373,Prediction-Powered Communication with Distortion Guarantees,2025-09-29,,https://arxiv.org/abs/2509.24373
+面向预测的压缩与传输,2503.13246,Highly Efficient Direct Analytics on Semantic-aware Time Series Data Compression,2025-03-17,"This is an extended version of arXiv:2503.13246, with significant additional contributions",https://arxiv.org/abs/2503.13246
+面向预测的压缩与传输,1808.02515,Sprintz: Time Series Compression for the Internet of Things,2018-08-07,,https://arxiv.org/abs/1808.02515
+面向预测的压缩与传输,2205.13147,Matryoshka Representation Learning,2022-05-26,Edited related work to include intrinsic dimensionality works,https://arxiv.org/abs/2205.13147
+面向预测的压缩与传输,2502.09720,NestQuant: Nested Lattice Quantization for Matrix Products and LLMs,2025-02-13,23 pages; Accepted at the 42nd International Conference on Machine Learning (ICML 2025),https://arxiv.org/abs/2502.09720
+面向预测的压缩与传输,2006.09952,Universally Quantized Neural Compression,2020-06-17,Authors contributed equally,https://arxiv.org/abs/2006.09952
+面向预测的压缩与传输,2104.05168,Soft then Hard: Rethinking the Quantization in Neural Image Compression,2021-04-12,Updated with a description on the high-rate assumption,https://arxiv.org/abs/2104.05168
+面向预测的压缩与传输,2008.07669,HiPPO: Recurrent Memory with Optimal Polynomial Projections,2020-08-17,,https://arxiv.org/abs/2008.07669
+面向预测的压缩与传输,1906.09926,Streaming Adaptation of Deep Forecasting Models using Adaptive Recurrent Units,2019-06-24,"9 pages, 4 figures",https://arxiv.org/abs/1906.09926
