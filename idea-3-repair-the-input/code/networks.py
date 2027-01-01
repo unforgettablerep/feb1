@@ -8,6 +8,8 @@ cyclic      as masked, but the gaps hold the daily or weekly profile, shifted to
 repaired    trained with random gaps that were repaired, the mask as a second input
 augmented   as frozen, but half of the training windows had gaps that were repaired
 older       for late values: a network for H + 48 steps, trained on complete windows, forecasts from the last window that is complete for all variates
+imputer     no forecaster but a small iTransformer that is trained to fill the gaps; it knows what the repair knows (the steps before the window, the other
+            variates, the daily or weekly profile).  Its fills are given to the frozen network ("frozen + learned")
 
 Everything may use the window of 96 steps and the 96 steps before it: the fills take values from there, mean and scale of a variate without any value in the
 window are those of the steps before it.  Same small backbone, RevIN, squared error, Adam, at most 200 batches per epoch, epoch chosen on the validation part.  Networks that see gaps in training
@@ -34,6 +36,7 @@ p.add_argument('H', type=int)
 p.add_argument('--backbone', default='mlp', choices=['mlp', 'itr'])
 p.add_argument('--seed', type=int, default=1)
 p.add_argument('--trained', default='masked,cyclic,repaired,augmented,older', help='the networks besides the frozen one')
+p.add_argument('--high', type=int, default=0, help='also test on so many windows in which the highest 20 %% of the values of every variate are missing')
 p.add_argument('--out')
 a = p.parse_args()
 torch.set_num_threads(1)
@@ -114,6 +117,12 @@ def forecast(kind, net, x, t, seen, fixed=None):
     if kind == 'cyclic':
         c = calendar(t[:, None] + torch.arange(-L, L))
         return run(net, torch.where(seen, window, c[:, L:] + observed_stats(x - c, mask)[0]), mask)
+    if kind == 'imputer':                                                # -> the window without gaps
+        c = calendar(t[:, None] + torch.arange(-L, L))
+        m, scale = observed_stats(x - c, mask)
+        u = (x - c - m) / scale
+        u = torch.cat([u[:, L:] * mask, mask, u[:, :L]], 1)
+        return torch.where(seen, window, net(u.transpose(1, 2)).transpose(1, 2) * scale + m + c[:, L:])
     return run(net, fixed, mask if kind == 'repaired' else None)
 
 
@@ -159,7 +168,10 @@ def with_gaps(x, t, generator=None):
 def train(kind):
     torch.manual_seed(a.seed)
     gaps, extra = kind not in ('frozen', 'older'), LATE if kind == 'older' else 0
-    net = (MLP if a.backbone == 'mlp' else ITransformer)(L if not gaps or kind == 'augmented' else 2 * L, H + extra)
+    if kind == 'imputer':
+        net = ITransformer(3 * L, L)
+    else:
+        net = (MLP if a.backbone == 'mlp' else ITransformer)(L if not gaps or kind == 'augmented' else 2 * L, H + extra)
     optimizer, best, bad = torch.optim.Adam(net.parameters(), lr=5e-4), (1e9, None), 0
     slow, train_part, val_part = 1 + gaps, span(0, t1, 10 ** 9, extra), span(t1, t2, 400, extra)
     for epoch in range(10 * slow):
@@ -169,7 +181,7 @@ def train(kind):
             seen, fixed = with_gaps(x, s) if gaps else (torch.ones(len(x), L, N, dtype=torch.bool), x[:, L:])
             if kind == 'augmented':
                 fixed = torch.where(torch.rand(len(x), 1, 1) < 0.5, fixed, x[:, L:])
-            loss = (forecast(kind, net, x, s, seen, fixed) - y).square().mean()
+            loss = (forecast(kind, net, x, s, seen, fixed) - (x[:, L:] if kind == 'imputer' else y)).square().mean()
             optimizer.zero_grad()
             loss.backward()
             optimizer.step()
@@ -179,7 +191,7 @@ def train(kind):
             for s in val_part.split(128):
                 x, y = batch(s, extra)
                 seen, fixed = with_gaps(x, s, same_gaps) if gaps else (torch.ones(len(x), L, N, dtype=torch.bool), x[:, L:])
-                error += (forecast(kind, net, x, s, seen, fixed) - y).square().sum().item()
+                error += (forecast(kind, net, x, s, seen, fixed) - (x[:, L:] if kind == 'imputer' else y)).square().sum().item()
         best, bad = ((error, {k: v.clone() for k, v in net.state_dict().items()}), 0) if error < best[0] else (best, bad + 1)
         if bad == 3:
             break
@@ -193,7 +205,8 @@ def train(kind):
 names = ['frozen', *[k for k in a.trained.split(',') if k]]
 nets = {k: train(k) for k in names}
 seconds = round(time.time() - begin)
-errors = {}
+imputer = nets.pop('imputer', None)
+errors, fill_errors = {}, {}
 
 
 def add(pattern, name, q, y):
@@ -214,23 +227,47 @@ with torch.no_grad():
             every, known = seen.expand(len(x), L, N), torch.cat([torch.ones_like(seen), seen])
             fills = {**{k: w[:, L:] for k, w in usual_fills(x, known, period).items()},
                      **{k: f(x, s - L, known.expand_as(x), calendar) for k, f in (('repair, own', repair_own), ('repair', repair))}}
+            if imputer:
+                fills['learned'] = forecast('imputer', imputer, x, s, every)
             for name, w in fills.items():
                 add(f'{kind} {level}', 'frozen + ' + name, run(nets['frozen'], w), y)
+                e = fill_errors.setdefault(f'{kind} {level}', {}).setdefault(name, np.zeros(2))
+                e += [(w - x[:, L:]).square().sum().item(), (~every).sum().item()]
             stats = observed_stats(x, every.float())
             add(f'{kind} {level}', 'frozen, observed statistics', run(nets['frozen'], torch.where(every, x[:, L:], stats[0]), None, stats), y)
-            for name in names[1:]:
+            for name in [n for n in names[1:] if n != 'imputer']:
                 if name != 'older':
                     add(f'{kind} {level}', name, forecast(name, nets[name], x, s, every, fills['repair']), y)
                 elif kind in ('late', 'async'):
                     late = int((~seen).sum(0).max())
                     add(f'{kind} {level}', name, run(nets[name], batch(s - late)[0][:, L:])[:, late: late + H], y)
+    if a.high:                                                           # not missing at random: a sensor that saturates
+        s = test_part[torch.linspace(0, len(test_part) - 1, a.high).long()]
+        x, y = batch(s)
+        seen = x[:, L:] <= Z[t2:t3].quantile(0.8, 0)
+        known, whole = torch.cat([torch.ones_like(seen), seen], 1), run(nets['frozen'], x[:, L:])
+        each = [usual_fills(x[i: i + 1], known[i], period) for i in range(len(x))]
+        fills = {**{k: torch.cat([v[k] for v in each])[:, L:] for k in each[0]},
+                 **{k: f(x, s - L, known, calendar) for k, f in (('repair, own', repair_own), ('repair', repair))}}
+        if imputer:
+            fills['learned'] = forecast('imputer', imputer, x, s, seen)
+        out = {'frozen + ' + k: run(nets['frozen'], w) for k, w in fills.items()}
+        out.update({k: forecast(k, nets[k], x, s, seen, fills['repair']) for k in names[1:] if k not in ('older', 'imputer')})
+        high = dict(missing=round(1 - seen.float().mean().item(), 4), complete=round((whole - y).square().mean().item(), 5),
+                    mse={k: round((q - y).square().mean().item(), 5) for k, q in out.items()},
+                    bias={k: round((w - x[:, L:])[~seen].mean().item(), 4) for k, w in fills.items()})
 size = len(test_part) * H * N
 errors = {k: {n: (e / size).round(5).tolist() for n, e in v.items()} for k, v in errors.items()}
+fill_errors = {k: {n: round(e[0] / e[1], 5) for n, e in v.items()} for k, v in fill_errors.items()}     # MSE of the filled values
 base = errors['complete']['frozen'][0]
 print(f"{a.data} H={H} {a.backbone} seed {a.seed} ({time.time() - begin:.0f} s) complete: " + ', '.join(f'{n} {e[0]:.4f}' for n, e in errors['complete'].items()))
 for k, v in errors.items():
     if k != 'complete':
         print(f'  {k:12s}' + ' | '.join(f'{n} {100 * (e[0] / base - 1):+.1f}%' for n, e in v.items()), flush=True)
+        print(f'  {"":12s}MSE of the fills: ' + ' | '.join(f'{n} {e:.3f}' for n, e in fill_errors[k].items()), flush=True)
+if a.high:
+    print(f"  high values missing ({100 * high['missing']:.0f} %): " + ' | '.join(f"{k} {100 * (v / high['complete'] - 1):+.1f}%" for k, v in high['mse'].items()))
+    print('              mean error of the fills: ' + ' | '.join(f'{k} {v:+.3f}' for k, v in high['bias'].items()), flush=True)
 if a.out:
     with open(a.out, 'a') as f:
-        f.write(json.dumps(dict(data=a.data, H=H, backbone=a.backbone, seed=a.seed, train_seconds=seconds, mse_mae=errors)) + '\n')
+        f.write(json.dumps(dict(data=a.data, H=H, backbone=a.backbone, seed=a.seed, train_seconds=seconds, mse_mae=errors, fill_mse=fill_errors, **(dict(high=high) if a.high else {}))) + '\n')

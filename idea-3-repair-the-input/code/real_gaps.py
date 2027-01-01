@@ -10,6 +10,9 @@ were not observed do not count, neither in the training nor in the test.  At tes
 `masked` and `cyclic` are networks that are trained with gaps, the real ones and random ones, and get the mask as a second input (see networks.py).
 What the missing values were is not known, therefore there is no error "on complete windows"; the fills are compared with each other on the
 series whose windows have gaps.
+
+Two linear forecasters in closed form (ridge regression, one per series) show what the normalization of the window does.  Both map the window without its
+daily profile to the future without its daily profile: `affine` takes it as it is, `centred` subtracts the mean of the window first, as RevIN does.
 """
 import argparse
 import glob
@@ -28,7 +31,7 @@ from repair import Repair
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 p.add_argument('--seeds', type=int, nargs='+', default=[1])
 p.add_argument('--horizons', type=int, nargs='+', default=[24, 96])
-p.add_argument('--backbones', nargs='+', default=['mlp', 'itr'])
+p.add_argument('--backbones', nargs='+', default=['mlp', 'itr'], help='mlp itr affine centred')
 p.add_argument('--windows', type=int, default=700, help='evenly spaced test windows')
 p.add_argument('--out', help='runs that are in this file already are skipped')
 p.add_argument('--fills', help='file that keeps the filled windows for the next call')
@@ -165,6 +168,29 @@ def train(kind, backbone, H, seed):
     return net.eval()
 
 
+class Linear:
+    def __init__(self, H, centred, ridge=1e-2):
+        self.H, self.centred = H, centred
+        v = (smooth[:t1] - calendar(clock[:t1])).unfold(0, L + H, 1)[::3]                              # [windows, N, L + H]
+        gram, load = 0, 0
+        for some in v.split(500):
+            u, y = self.split(some.double())
+            gram, load = gram + torch.einsum('bnl,bnk->nlk', u, u) / len(v), load + torch.einsum('bnl,bnh->nlh', u, y) / len(v)
+        self.weight = torch.linalg.solve(gram + ridge * torch.eye(L + 1).double(), load)               # [N, L + 1, H]
+
+    def split(self, v):
+        """[B, N, L + ...] -> window and a constant [B, N, L + 1], what follows [B, N, ...]"""
+        m = v[..., :L].mean(-1, keepdim=True) * self.centred
+        return torch.cat([v[..., :L] - m, torch.ones_like(m)], -1), v[..., L:] - m
+
+    def __call__(self, x, t):
+        """filled window x [B, L, N], its first step t [B] -> [B, H, N]"""
+        c = calendar(t[:, None] + torch.arange(L + self.H))
+        r = (x - c[:, :L]).transpose(1, 2).double()
+        y = torch.einsum('bnl,nlh->bhn', self.split(r)[0], self.weight) + r.mean(-1)[:, None] * self.centred
+        return y.float() + c[:, L:]
+
+
 # the fills of the test windows -----------------------------------------------------------------------------------------------------------
 later = smooth[t1:t2], clock[t1:t2]
 repairs = {name: Repair(L, N, n_neighbours=k).identify(smooth[:t1], clock[:t1], calendar, later) for name, k in (('repair, own', 0), ('repair', 7))}
@@ -197,12 +223,17 @@ with torch.no_grad():
             for H in a.horizons:
                 if (backbone, H, seed) in done:
                     continue
-                with torch.enable_grad():
-                    nets = {kind: train(kind, backbone, H, seed) for kind in ('frozen', 'masked', 'cyclic')}
+                linear = backbone in ('affine', 'centred')
+                if linear:
+                    frozen = Linear(H, backbone == 'centred')
+                else:
+                    with torch.enable_grad():
+                        nets = {kind: train(kind, backbone, H, seed) for kind in ('frozen', 'masked', 'cyclic')}
+                    frozen = lambda w, t: forecast('frozen', nets['frozen'], w, None, t)
                 y, known = take(X, starts, L, L + H), take(SEEN, starts, L, L + H).float()
                 x = take(X, starts, -L, L) * before
-                out = {name: forecast('frozen', nets['frozen'], w, None, starts) for name, w in fills.items()}
-                out.update({kind: forecast(kind, nets[kind], x, before, starts) for kind in ('masked', 'cyclic')})
+                out = {name: frozen(w, starts) for name, w in fills.items()}
+                out.update({} if linear else {kind: forecast(kind, nets[kind], x, before, starts) for kind in ('masked', 'cyclic')})
                 error = {k: torch.stack([((q - y) ** 2 * known).sum(1), ((q - y).abs() * known).sum(1)]) for k, q in out.items()}          # [2, windows, N]
                 count = known.sum(1)
                 row = dict(backbone=backbone, H=H, seed=seed, windows=len(starts), groups={}, blocks={})

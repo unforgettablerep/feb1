@@ -63,11 +63,21 @@ def linear():
 def networks():
     names = [('frozen + mean', '填训练均值'), ('frozen + forward', '沿用最后一个值'), ('frozen + linear', '线性插值'), ('frozen + seasonal', '复制相邻周期'),
              ('masked', '带缺测训练（掩码 + 补零）'), ('cyclic', '带缺测训练（掩码 + 周期均值）'), ('older', '改从最后一个完整窗口预测'), ('repaired', '带缺测训练（输入先修补）'), ('augmented', '一半训练窗口带缺测并修补'),
-             ('frozen + repair, own', '修补，只用本通道'), ('frozen + repair', '**修补，网络不动**')]
+             ('frozen + learned', '学习型插补（专门训练来补值的网络）'), ('frozen + repair, own', '修补，只用本通道'), ('frozen + repair', '**修补，网络不动**')]
+    learned = {(r['data'], r['backbone'], r['seed']): r for r in read('learned_fill.jsonl')}           # networks.py --trained imputer
     for backbone in ('mlp', 'itr'):
         rows = [r for r in read('networks.jsonl') if r['backbone'] == backbone]
         if rows:
             print(f"\n{backbone}: {len({r['data'] for r in rows})} data sets, seeds {sorted({r['seed'] for r in rows})}, {len(rows)} runs")
+            same = [learned.get((r['data'], r['backbone'], r['seed'])) for r in rows]
+            if all(same):
+                for r, e in zip(rows, same):
+                    assert abs(r['mse_mae']['complete']['frozen'][0] / e['mse_mae']['complete']['frozen'][0] - 1) < 1e-3, 'not the same network'
+                    for pattern in PATTERNS:
+                        r['mse_mae'][pattern]['frozen + learned'] = e['mse_mae'][pattern]['frozen + learned']
+                for k in ('repair', 'learned'):
+                    ratio = [math.exp(sum(math.log(e['fill_mse'][p][k] / e['fill_mse'][p]['linear']) for e in same) / len(same)) for p in PATTERNS]
+                    print(f'  MSE of the fills against linear interpolation, {k}: ' + ' '.join(pct(100 * (v - 1)) for v in ratio))
             compare(increase([(r['data'], r['mse_mae']) for r in rows], lambda e: e['complete']['frozen'][0]), names, 'frozen + repair')
 
 
@@ -128,18 +138,24 @@ def real():
     print(f"{len(rows)} runs: " + ', '.join(sorted({f"{r['backbone']} H={r['H']}" for r in rows})) + f", seeds {sorted({r['seed'] for r in rows})}, {rows[0]['windows']} windows\n")
     print('| 做法 | ' + ' | '.join(label for _, label in groups) + ' |\n|' + '---|' * (len(groups) + 1))
     print('| 序列 × 窗口数 | ' + ' | '.join(str(rows[0]['groups'][g]['series']) for g, _ in groups) + ' |')
+
+    def change(some, g, key):
+        v = [math.log(r['groups'][g][key][0] / r['groups'][g]['linear'][0]) for r in some]
+        return pct(100 * (math.exp(sum(v) / len(v)) - 1))
+
     for key, label in names:
-        cells = []
-        for g, _ in groups:
-            v = [math.log(r['groups'][g][key][0] / r['groups'][g]['linear'][0]) for r in rows]
-            cells.append(pct(100 * (math.exp(sum(v) / len(v)) - 1)))
-        print(f'| {label} | ' + ' | '.join(cells) + ' |')
+        print(f'| {label} | ' + ' | '.join(change(rows, g, key) for g, _ in groups) + ' |')
     for key, _ in names[:-1] + [('linear', '')]:
         print(f'  repair better than {key}: ' + ' '.join(str(sum(r['groups'][g]['repair'][0] < r['groups'][g][key][0] for r in rows)) for g, _ in groups) + f' of {len(rows)} runs')
     for r in rows:
         b = r['blocks']
         print(f"  {r['backbone']} H={r['H']} seed {r['seed']}: last value missing, ten parts of the test period, repair / interpolation: "
               + ' '.join(f'{x / y:.2f}' if y else '-' for x, y in zip(b['repair'], b['linear'])))
+    print('\n| 线性预测器 | 做法 | ' + ' | '.join(label for _, label in groups) + ' |\n|' + '---|' * (len(groups) + 2))
+    for backbone, title in (('affine', '窗口原样输入'), ('centred', '先减去窗口均值')):
+        some = [r for r in read('real_gaps_linear.jsonl') if r['backbone'] == backbone]
+        for key, label in (('mean', '填训练均值'), ('seasonal', '复制相邻周期'), ('repair', '**修补**')):
+            print(f'| {title} | {label} | ' + ' | '.join(change(some, g, key) for g, _ in groups) + ' |')
 
 
 def cost():
