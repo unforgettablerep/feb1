@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import numpy as np
 import torch
 
-from deployment import MOST, Missing
+from deployment import LAST, Belief
 from packet import HEADER, WIDTHS, Cloud, Sensors, begin, step_back, train
 from sensor import Sensor, footprint, tables, unpack
 
@@ -108,17 +108,28 @@ def main():
     assert share in found and abs(error_at(32) - min(found.values())) < 1e-6
 
     # a packet that does not arrive: the cloud fills it better than with zeros and leaves the others alone
-    missing = Missing(SimpleNamespace(sensors=sensors, starts=starts, C=C), packet, 88, 24, np.random.default_rng(0))
+    task = SimpleNamespace(sensors=sensors, starts=starts, C=C)
+    belief = Belief(task, packet, 88, 24, np.random.default_rng(0))
     sent = packet.send(packet.latents(*sensors.read(first)), 88).detach()
-    nothing = np.zeros((len(first), C, MOST + 1), bool)
-    assert torch.equal(missing.fill(first, nothing), sent)
+    nothing = np.zeros((len(first), C, LAST + 1), bool)
+    assert torch.equal(belief.latest(first, nothing), sent)
     gone = nothing.copy()
     gone[:, 2, 0] = True
-    filled = missing.fill(first, gone)
+    filled = belief.latest(first, gone)
     assert torch.equal(filled[:, [0, 1, 3, 4]], sent[:, [0, 1, 3, 4]])
     weight = 4. ** (packet.gain - packet.gain.max()).detach()
-    wrong = lambda q: float((weight * (q.detach() - sent)[:, 2] ** 2).sum())
+    wrong = lambda q: float((weight * (q - sent)[:, 2] ** 2).sum())
     assert wrong(filled) < wrong(torch.zeros_like(sent))
+    gone[:, 2, :7] = True                                                 # the last packet of this sensor is seven reports old
+    late = belief.latest(first, gone)
+    gone[:, 2] = True                                                     # nothing has arrived from this sensor for a very long time
+    never = belief.latest(first, gone)
+    assert torch.isfinite(late).all() and torch.isfinite(never).all() and wrong(filled) < wrong(late) and wrong(filled) < wrong(never)
+    # the older packets make a small packet more precise
+    true = packet.latents(*sensors.read(first)).detach()
+    off = lambda q: float((weight * (q - true) ** 2).sum())
+    belief = Belief(task, packet, 24, 24, np.random.default_rng(0))
+    assert off(belief.latest(first, fuse=True)) < off(packet.send(true, 24))
     print(f'passed.  Example: error with 32 bits {before:.3f} before and {after:.3f} after the training, complete windows '
           f'{float((cloud.forecaster(windows(first), None) - targets(first)).abs().mean()):.3f}')
     print('one sensor with 88 bits:', footprint(packet, 88, DAY))

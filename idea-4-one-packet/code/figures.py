@@ -24,6 +24,10 @@ BLUE, ORANGE, AQUA, YELLOW, GREY = '#257de0', '#f47230', '#00b894', '#f2a600', '
 HALO = [withStroke(linewidth=3, foreground='white')]
 
 
+def signed(v):
+    return f'{v:+.1f}' if round(v, 1) else '0.0'
+
+
 def save(fig, name):
     os.makedirs(os.path.join(HERE, '../figs'), exist_ok=True)
     fig.savefig(os.path.join(HERE, '../figs', name), dpi=200)
@@ -144,7 +148,7 @@ def codes(budgets=(32, 64, 88, 128)):
                 v = change([rows[c, b][d] for d in sets])[i]
                 ax.scatter(min(v, 30), y, s=size, color=colour, edgecolor='white', lw=1.5, zorder=3, marker='o' if v <= 30 else '>')
                 if b == 88 or v > 30:
-                    ax.text(min(v, 30), y + .3, f'{v:+.1f}', fontsize=9.5, color='#191919', ha='center', va='center', path_effects=HALO, zorder=6)
+                    ax.text(min(v, 30), y + .3, signed(v), fontsize=9.5, color='#191919', ha='center', va='center', path_effects=HALO, zorder=6)
         ax.set_title(f'{title} 相对完整窗口的变化（%）', loc='left', fontsize=11.5)
         ax.set_yticks(range(len(order)))
         ax.set_yticklabels([names[c] for c in order], color='#191919')
@@ -200,7 +204,7 @@ def against(reference='vLinear (2026)'):
             ax.plot([a, b], [y, y], color='#c9c9c9', lw=2, zorder=2)
             ax.scatter(a, y, s=70, color=ORANGE, edgecolor='white', lw=1.5, zorder=3, label='完整窗口，192 字节' if d is None else None)
             ax.scatter(b, y, s=84, color=BLUE, edgecolor='white', lw=1.5, zorder=4, label='一包，11 字节' if d is None else None)
-            ax.text(b, y + .3, f'{b:+.1f}', fontsize=9, ha='center', path_effects=HALO, zorder=6)
+            ax.text(b, y + .3, signed(b), fontsize=9, ha='center', path_effects=HALO, zorder=6)
         ax.set_title(f'{title} 相对 {reference.split(" ")[0]} 的变化（%）', loc='left', fontsize=11.5)
         ax.set_yticks([*range(len(sets)), len(sets) + .4])
         ax.set_yticklabels([*sets[::-1], '平均'], color='#191919')

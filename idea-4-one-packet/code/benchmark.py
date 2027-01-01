@@ -50,11 +50,13 @@ class Task:
             total, n = total + [r.square().sum().item(), r.abs().sum().item()], n + r.numel()
         return total / n
 
-    def code(self, seed=0, k=40, k_slow=8, steps=1000, budgets=(16, 192), back=(32, 88), metric=None, loss=None, correction=True, **options):
-        """-> trained packet, share of the training that the validation part wants to keep"""
+    def code(self, seed=0, k=40, k_slow=8, steps=1000, budgets=(16, 192), back=(32, 88), metric=None, loss=None, correction=True, frozen=True, **options):
+        """-> trained packet, share of the training that the validation part wants to keep.  frozen=False: the forecaster is trained as well"""
         torch.manual_seed(seed)
         packet = begin(self.cloud, self.windows, self.starts, np.random.default_rng(seed), k, k_slow, metric, self.batch)
         packet.G.requires_grad_(correction)
+        if not frozen:
+            packet.forecaster = self.cloud.forecaster.requires_grad_(True)
         if not steps:
             return packet, 0.
         first = {n: p.detach().clone() for n, p in packet.named_parameters()}

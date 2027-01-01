@@ -267,7 +267,8 @@ def train(packet, cloud, targets, starts, steps=1000, budgets=(16, 192), lr=6e-3
     torch.manual_seed(seed)
     weight = torch.arange(1, cloud.H + 1).float().rsqrt()
     weight = (weight / weight.mean())[:, None]
-    groups = [dict(params=[packet.E, packet.D], lr=.2 * lr), dict(params=[packet.G], lr=2 * lr), dict(params=[packet.gain], lr=3 * lr)]
+    groups = [dict(params=[packet.E, packet.D], lr=.2 * lr), dict(params=[packet.G], lr=2 * lr), dict(params=[packet.gain], lr=3 * lr),
+              dict(params=[p for n, p in packet.named_parameters() if n.startswith('forecaster.')], lr=.03 * lr)]        # empty, except for one ablation
     optimizer = torch.optim.Adam(groups)
     rates, mean = [g['lr'] for g in groups], {n: p.detach().clone() for n, p in packet.named_parameters()}
     order, at = rng.permutation(starts), 0

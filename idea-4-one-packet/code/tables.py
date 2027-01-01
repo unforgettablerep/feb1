@@ -1,4 +1,4 @@
-"""Prints the tables of the report from ../results/*.jsonl (Markdown).      python tables.py [main tasks same seeds controls lost mixed cut eight other exchange]
+"""Prints the tables of the report from ../results/*.jsonl (Markdown).      python tables.py [main longer tasks same seeds controls lost bursts memory mixed cut eight other ablations]
 
 Published numbers of other models: scripts/table.py of the t-mamba repository (environment variable TMAMBA); their sources are written there.
 """
@@ -24,7 +24,8 @@ def read(name):
 
 
 def pct(v, digits=1):
-    return f'{v:+.{digits}f}%'.replace('-', '−')
+    v = round(v, digits)
+    return f'{v:+.{digits}f}%'.replace('-', '−') if v else f'{0:.{digits}f}%'
 
 
 def two(v, digits=3):
@@ -76,6 +77,28 @@ def main(budget=88):
     print(f'\n({len(pairs["full"])} data sets) lower MSE / MAE on so many: ' + ', '.join(f'{k} {sum(a[0] < b[0] for a, b in v)} / {sum(a[1] < b[1] for a, b in v)} of {len(v)}' for k, v in pairs.items()))
 
 
+# published averages over 96, 192, 336, 720 steps for models that see longer windows: OLinear (2505.08550, table 26), GTR (2602.10847, table 11)
+LONGER = {
+    'OLinear，96–720 步里挑最好的': dict(ETTm1=(.338, .365), Weather=(.221, .251), ECL=(.151, .240), Traffic=(.382, .240), Solar=(.189, .211)),
+    'GTR，336 步': dict(ETTh1=(.415, .428), ETTh2=(.345, .393), ETTm1=(.345, .377), ETTm2=(.254, .314), Weather=(.227, .264), ECL=(.159, .254), Solar=(.196, .252)),
+    'GTR，720 步': dict(ETTh1=(.421, .437), ETTh2=(.349, .397), ETTm1=(.348, .381), ETTm2=(.253, .317), Weather=(.225, .266), ECL=(.158, .256), Solar=(.197, .259)),
+}
+
+
+def longer(budget=88):
+    """the packets against published models whose windows are longer than 96 steps"""
+    E, pairs = errors(), collections.defaultdict(list)
+    print('| MSE / MAE | **一包 11 字节** | ' + ' | '.join(LONGER) + ' |\n|' + '---|' * (2 + len(LONGER)))
+    for d in ORDER:
+        mine = average(E, d, budget)
+        if mine and any(d in v for v in LONGER.values()):
+            print(f'| {d} | **{two(mine)}** | ' + ' | '.join(two(v[d]) if d in v else '—' for v in LONGER.values()) + ' |')
+            for k, v in LONGER.items():
+                if d in v:
+                    pairs[k].append((mine, v[d]))
+    print('| **11 字节相对它** | | ' + ' | '.join('{} / {}'.format(*map(pct, change(pairs[k]))) if pairs[k] else '—' for k in LONGER) + ' |')
+
+
 def tasks():
     """every task, change against the same forecaster with complete windows"""
     E = errors()
@@ -91,14 +114,17 @@ def tasks():
 
 
 def same():
-    """the same information: sensors that know nothing but the window"""
-    E, W = errors(), errors('window.jsonl')
-    print('| 任务 | 只看窗口，4 字节 | 只看窗口，11 字节 | 加上慢变状态，4 字节 | 加上慢变状态，11 字节 |\n|---|---|---|---|---|')
+    """the same information: sensors that know nothing but the window; and the cloud with all raw data, nothing rounded"""
+    E, W, A = errors(), errors('window.jsonl'), errors('everything.jsonl')
     done = [k for k in TASKS if 88 in W.get(k, {}) and 88 in E.get(k, {})]
+    raw = [k for k in done if 1536 in A.get(k, {})]
+    columns = [(W, 32, done), (W, 88, done), (E, 32, done), (E, 88, done), (A, 1536, raw)]
+    print('| 任务 | 只看窗口，4 字节 | 只看窗口，11 字节 | 加上慢变状态，4 字节 | 加上慢变状态，11 字节 | 对照：云端有全部原始数据 |\n|---|---|---|---|---|---|')
+    cell = lambda pairs: '{} / {}'.format(*map(pct, change(pairs))) if pairs else '—'
     for k in done:
-        print(f'| {k[0]}‑{k[1]} | ' + ' | '.join('{} / {}'.format(*map(pct, change([(e[k][b], e[k]['complete'])]))) for e in (W, E) for b in (32, 88)) + ' |')
+        print(f'| {k[0]}‑{k[1]} | ' + ' | '.join(cell([(e[k][b], e[k]['complete'])] if k in some else []) for e, b, some in columns) + ' |')
     if done:
-        print(f'| **{len(done)} 组平均** | ' + ' | '.join('{} / {}'.format(*map(pct, change([(e[k][b], e[k]['complete']) for k in done]))) for e in (W, E) for b in (32, 88)) + ' |')
+        print(f'| **{len(done)} 组平均** | ' + ' | '.join(cell([(e[k][b], e[k]['complete']) for k in some] if some == done else []) for e, b, some in columns) + ' |')
 
 
 def seeds():
@@ -137,8 +163,8 @@ def deployment(what):
     return [r for r in read('deployment.jsonl') if r['what'] == what]
 
 
-def lost():
-    rows = deployment('lost')
+def lost(what='lost'):
+    rows = deployment(what)
     sets = [d for d in ORDER if any(r['data'] == d for r in rows)]
     print('| 丢失率 | 读数，线性插值 | 读数，填往常的值 | 读数，条件均值修补 | **11 字节的包** |\n|---|---|---|---|---|')
     for p in sorted({r['loss'] for r in rows}):
@@ -146,6 +172,23 @@ def lost():
         print(f'| {100 * p:.0f}% | ' + ' | '.join('{} / {}'.format(*map(pct, change([(r[k]['test'], r['complete']['test']) for r in some]))) for k in ('lines', 'hours', 'mean', 'packet')) + ' |')
     print(f'\n({len(sets)} data sets)\n\n| 丢失 30%：修补 → 包 | ' + ' | '.join(sets) + ' |\n|' + '---|' * (1 + len(sets)))
     print('| MSE | ' + ' | '.join(next('{} → {}'.format(*(pct(100 * (r[k]['test'][0] / r['complete']['test'][0] - 1)) for k in ('mean', 'packet'))) for r in rows if r['data'] == d and r['loss'] == .3) for d in sets) + ' |')
+
+
+def bursts():
+    """losses in series, four reports long on average"""
+    lost('bursts')
+
+
+def memory():
+    """new packets read together with the last four ones of the same sensor"""
+    rows = {(r['data'], r['budget']): r for r in deployment('memory')}
+    sets = [d for d in ORDER if (d, 88) in rows]
+    if not sets:
+        return
+    print('| | 4 字节，只看新包 | 4 字节，云端记得以前的包 | 11 字节，只看新包 | 11 字节，云端记得以前的包 |\n|---|---|---|---|---|')
+    for some in [[d] for d in sets] + [sets]:
+        cells = ['{} / {}'.format(*map(pct, change([(rows[d, b][k]['test'], rows[d, b]['complete']['test']) for d in some]))) for b in (32, 88) for k in ('packet', 'memory')]
+        print(f'| {some[0] if len(some) == 1 and len(sets) > 1 else f"**{len(sets)} 个数据集平均**"} | ' + ' | '.join(cells) + ' |')
 
 
 def mixed():
@@ -172,19 +215,44 @@ def eight():
 
 
 def other():
-    """other forecasters: complete windows, packets trained for them, packets trained for T-Mamba"""
-    mine, moved = collections.defaultdict(dict), {(r['data'], r['to'], r['budget']): r for r in read('exchange.jsonl')}
+    """other forecasters in the cloud: complete windows, packets trained for them, packets trained for T-Mamba without and with a new training of the cloud's part"""
+    mine, moved = collections.defaultdict(dict), {(r['data'], r['H'], r['to'], r['budget']): r for r in read('exchange.jsonl')}
     for r in read('other.jsonl'):
-        mine[r['data'], r['forecaster']][r['budget']] = r
-    print('| 数据集 | 云端的预测器 | 完整窗口 | 为它训练的包，11 字节 | 为 T‑Mamba 训练的包，11 字节 |\n|---|---|---|---|---|')
-    for (d, kind), r in mine.items():
-        m = moved.get((d, kind, 88))
-        print(f'| {d} | {kind} | {two(r[88]["complete"]["test"])} | ' + '{} / {}'.format(*map(pct, change([(r[88]['packet']['test'], r[88]['complete']['test'])]))) + ' | '
-              + ('{} / {}'.format(*map(pct, change([(m['packet']['test'], m['whole']['test'])]))) if m else '—') + ' |')
+        mine[r['data'], r['H'], r['forecaster']][r['budget']] = r
+    print('| 数据集 | 云端的预测器 | 完整窗口 | 传感器和云端都为它训练 | 沿用 T‑Mamba 的编码，什么都不改 | 沿用 T‑Mamba 的编码，只重训云端 |\n|---|---|---|---|---|---|')
+    cell = lambda r, k, ref: '{} / {}'.format(*map(pct, change([(r[k]['test'], r[ref]['test'])]))) if r and k in r else '—'
+    for (d, H, kind), r in mine.items():
+        if 88 in r:
+            m = moved.get((d, H, kind, 88))
+            print(f'| {d}‑{H} | {kind} | {two(r[88]["complete"]["test"])} | {cell(r[88], "packet", "complete")} | {cell(m, "packet", "whole")} | {cell(m, "cloud", "whole")} |')
+
+
+WITHOUT = collections.OrderedDict(start='不训练，只用起点', plain='起点不按预测器的灵敏度加权', correction='云端不加修正', width='没有包头（只有一档幅度）', units='不区分一周里的忙闲时段',
+                                  budget='只按 11 字节训练', frozen='预测器不冻结，和编码一起训练')
+
+
+def ablations():
+    """one part of the method less, 96 steps ahead"""
+    rows, E = collections.defaultdict(dict), errors()
+    for r in read('ablations.jsonl'):
+        rows[r['without'], r['budget']][r['data']] = (r['packet']['test'], r['complete']['test'])
+    sets = [d for d in ORDER if all(d in rows[w, b] for w in WITHOUT if w != 'frozen' for b in (32, 88)) and 88 in E.get((d, 96), {})]
+    if not sets:
+        return
+    line = lambda name, pairs: print(f'| {name} | ' + ' | '.join('{} / {}'.format(*map(pct, change(v))) for v in pairs) + ' |')
+    print('| | 4 字节 | 11 字节 |\n|---|---|---|')
+    line('**完整的方法**', [[(E[d, 96][b], E[d, 96]['complete']) for d in sets] for b in (32, 88)])
+    parts = [(w, name) for w, name in WITHOUT.items() if all(d in rows[w, 88] for d in sets)]
+    for w, name in parts:
+        line(name, [[rows[w, b][d] for d in sets] for b in (32, 88)])
+    print(f'\n({len(sets)} data sets: {", ".join(sets)})\n\n| 11 字节 | ' + ' | '.join(sets) + ' |\n|' + '---|' * (1 + len(sets)))
+    line('**完整的方法**', [[(E[d, 96][88], E[d, 96]['complete'])] for d in sets])
+    for w, name in parts:
+        line(name, [[rows[w, 88][d]] for d in sets])
 
 
 if __name__ == '__main__':
-    for name in sys.argv[1:] or ['main', 'tasks', 'same', 'seeds', 'controls', 'lost', 'mixed', 'cut', 'eight', 'other']:
+    for name in sys.argv[1:] or ['main', 'longer', 'tasks', 'same', 'seeds', 'controls', 'lost', 'bursts', 'memory', 'mixed', 'cut', 'eight', 'other', 'ablations']:
         print(f'## {name}\n')
         globals()[name]()
         print()

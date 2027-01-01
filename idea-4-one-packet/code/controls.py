@@ -1,4 +1,4 @@
-"""Other ways to spend the same number of bits per sensor, with the same header and the same cells (except for the codebooks and pmc).  All but the last one see
+"""Other ways to spend the same number of bits per sensor, with the same header and the same cells (except for the codebooks and pmc).  All but the last two see
 the 96 readings of the window only and give a surrogate window to the same frozen forecaster.
 
     python controls.py ETTm1 96 --weights .../weights --out ../results/controls.jsonl
@@ -12,15 +12,18 @@ forecast     the code of this folder, trained with the error of the forecast, wi
 pmc          piecewise constant with an error bound (PMC-mean): as few pieces as the bound allows, the smallest bound whose pieces fit into the packet
 direct       no network in the cloud: the sensor forecasts for itself, as well as a linear function of ALL that it knows can do it (the running states
              included), and sends the coefficients of this forecast.  Same training, same bits
+everything   no packets: the cloud has the complete windows and the running states and nothing is rounded.  The same parts are trained in the same way (adjustment
+             of the window, correction).  What the packets could reach at best (only with --codes everything)
 mean, dct, pca: every latent that the cloud does not get is filled with its best linear estimate; bits go where they help the reconstruction most
 """
 import argparse
+import copy
 
 import numpy as np
 import torch
 
 from benchmark import Task, options, write
-from packet import HEADER, WIDTHS, Packet, Sensors, begin, step_back, train
+from packet import HEADER, WIDTHS, Cloud, Packet, Sensors, begin, step_back, train
 
 
 def linear(task, B, rng, k=40):
@@ -177,6 +180,24 @@ def direct(task, seed, k=48, steps=1000, back=(32, 88)):
     return packet, cloud
 
 
+class WholeCloud(Cloud):
+    """Nothing is rounded, and the part of the window that the latents leave out is there as well: before the training the forecaster gets the complete window.
+    Readouts, adjustment of the window and correction are trained in the same way as for the packets"""
+    start = None
+
+    def forecast(self, packet, first, budget):
+        k, first = self.sensors, torch.as_tensor(first)
+        past, future = k.window(first), first[:, None] + k.L + torch.arange(self.H)
+        if self.start is None:
+            self.start = copy.deepcopy(packet).requires_grad_(False)
+        made = lambda p: p.decode(p.latents(*k.read(first)), k.ease[past], k.time[future])
+        window, correction = made(packet)
+        window = k.usual[past] + k.z[past] + window - made(self.start)[0]
+        if window.requires_grad:
+            window.register_hook(torch.nan_to_num)
+        return self.forecaster(window, self.clock[first]) + correction * k.aim[future]
+
+
 def main():
     parser = options(argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter))
     parser.add_argument('--budgets', type=int, nargs='+', default=[16, 32, 64, 88, 128])
@@ -207,6 +228,14 @@ def main():
             packet, cloud = direct(task, a.seed)
             results = [{p: task.score(lambda s: cloud.forecast(packet, s, B), p).round(5).tolist() for p in task.parts} for B in a.budgets]
             task.sensors.state.zero_()
+        elif code == 'everything':
+            task.sensors.state = Sensors(task.series.x.numpy(), task.series.clock.numpy(), task.day, task.series.n_train).state
+            packets, task.cloud = task.cloud, WholeCloud(task.cloud.forecaster, task.sensors, task.cloud.clock, task.H)
+            packet, _ = task.code(a.seed, back=(0,))
+            write(a.out, data=a.data, H=a.H, forecaster=a.forecaster, code=code, seed=a.seed, budget=16 * task.L, complete=complete, packet=task.test(packet, 0))
+            task.cloud = packets
+            task.sensors.state.zero_()
+            continue
         else:
             if code in ('mean', 'dct'):
                 packets = {B: linear(task, segments(min(39, max(2, (B - HEADER - 4) // 5)), task.L) if code == 'mean' else cosine(39, task.L), rng) for B in a.budgets}
