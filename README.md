@@ -4,7 +4,7 @@
 
 | 目录 | 内容 | 状态 |
 |---|---|---|
-| [`survey/`](survey/README.md) | 论文库 20 篇逐篇的可改进点；近期工作按主题整理；119 篇文献清单（`literature.csv`） | 完成 |
+| [`survey/`](survey/README.md) | 论文库 20 篇逐篇的可改进点；近期工作按主题整理；123 篇文献清单（`literature.csv`） | 完成 |
 | [`idea-4-one-packet/`](idea-4-one-packet/README.md) | **创新点四（首选，应用方向）：一包就够。** 每个传感器只上传 11 字节，云端用冻结的 2026 年水平的预测器，精度平均不低于上传完整窗口（192 字节） | 11 个数据集、44 组任务已跑完，补充实验在收尾；尚未上真实链路 |
 | [`idea-3-repair-the-input/`](idea-3-repair-the-input/README.md) | 创新点三（现作对照基线）：缺测、迟到、停传时只修补输入，预测模型不动 | 小实验成立，已接到 [T‑Mamba 第二版](https://github.com/unforgettablerep/t-mamba/tree/claude/dreamy-cannon-9kaol7)；原理是已知的统计事实，不再当作创新点 |
 | [`idea-2-loss-norm/`](idea-2-loss-norm/README.md) | 创新点二（备选）：变换域损失的收益来自范数，不来自变换 | 小实验支持，新意有限 |

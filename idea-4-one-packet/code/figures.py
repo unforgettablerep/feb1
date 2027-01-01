@@ -168,7 +168,7 @@ def lost():
     rows = deployment('lost')
     losses = sorted({r['loss'] for r in rows})
     fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.3))
-    fig.subplots_adjust(left=.055, right=.845, top=.85, bottom=.13, wspace=.5)
+    fig.subplots_adjust(left=.055, right=.845, top=.85, bottom=.13, wspace=.58)
     for i, (ax, title) in enumerate(zip(axes, ('MSE', 'MAE'))):
         clean(ax)
         ax.axhline(0, color='#666666', lw=1.5, ls=(0, (4, 3)))

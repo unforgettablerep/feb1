@@ -118,3 +118,7 @@
 面向预测的压缩与传输,2611.39396,Distributed Inference of Mixers via Pipelined Lookup-table Encoding,2026-11-29,"11 pages, 2 figures, 9 tables",https://arxiv.org/abs/2611.39396
 面向预测的压缩与传输,1807.08305,Hardware-Limited Task-Based Quantization,2018-07-22,,https://arxiv.org/abs/1807.08305
 面向预测的压缩与传输,2209.15347,"Goal-Oriented Quantization: Analysis, Design, and Application to Resource Allocation",2022-09-30,,https://arxiv.org/abs/2209.15347
+面向预测的压缩与传输,2611.14425,Quantifying the Sampling Frequency Invariance of Time-Series Foundation Models for Sensor Data Applications,2026-11-10,,https://arxiv.org/abs/2611.14425
+面向预测的压缩与传输,2611.30404,Time Series Foundation Models on the Edge,2026-11-23,Accepted at the NeurIPS 2026 Workshop TS-LIMITS,https://arxiv.org/abs/2611.30404
+骨干模型,2612.26191,PhiMixer: Forecast-Origin Phase Conditioning for Long-Term Time-Series Forecasting,2026-12-16,"36 pages, 5 figures, 12 tables",https://arxiv.org/abs/2612.26191
+骨干模型,2612.32872,TVTS: Learning Time-Varying Dynamics and Directed Cross-Variable Dependencies for Multivariate Time Series Forecasting,2026-12-20,,https://arxiv.org/abs/2612.32872

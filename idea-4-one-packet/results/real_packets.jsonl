@@ -1,1 +1,2 @@
 {"data": "ETTm1", "H": 96, "forecaster": "T-Mamba", "seed": 0, "budget": 88, "packets": 79975, "size": 11, "seconds": 71, "complete": [0.29868, 0.33336], "arrays": [0.2853, 0.33107], "bytes": [0.28526, 0.33094]}
+{"data": "Weather", "H": 96, "forecaster": "T-Mamba", "seed": 0, "budget": 88, "packets": 219324, "size": 11, "seconds": 105, "complete": [0.14193, 0.18133], "arrays": [0.1381, 0.18032], "bytes": [0.13809, 0.18035]}

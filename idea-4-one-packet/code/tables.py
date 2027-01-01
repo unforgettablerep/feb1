@@ -15,7 +15,7 @@ import table as published                                                # noqa:
 LONG, SHORT = (96, 192, 336, 720), (12, 24, 48, 96)
 ORDER = ('ETTh1', 'ETTh2', 'ETTm1', 'ETTm2', 'Weather', 'Exchange', 'ECL', 'Traffic', 'Solar', 'PEMS04', 'PEMS08')
 TASKS = [(d, h) for d in ORDER for h in (SHORT if d.startswith('PEMS') else LONG)]
-MODELS = ('vLinear (2026)', 'OLinear', 'CvLoss (2026)', 'GTR (2026)', 'TQNet', 'SimpleTM')
+MODELS = ('vLinear (2026)', 'CvLoss (2026)', 'PhiMixer (2026)', 'TVTS (2026)', 'GTR (2026)', 'OLinear', 'TQNet', 'SimpleTM')
 
 
 def read(name):
