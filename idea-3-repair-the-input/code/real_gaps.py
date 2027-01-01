@@ -13,11 +13,14 @@ series whose windows have gaps.
 
 Two linear forecasters in closed form (ridge regression, one per series) show what the normalization of the window does.  Both map the window without its
 daily profile to the future without its daily profile: `affine` takes it as it is, `centred` subtracts the mean of the window first, as RevIN does.
+
+`tmamba` is T-Mamba from the repository t-mamba (set TMAMBA to its folder), trained with the configuration that it has on every other data set.
 """
 import argparse
 import glob
 import json
 import os
+import sys
 import time
 
 import numpy as np
@@ -31,7 +34,7 @@ from repair import Repair
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 p.add_argument('--seeds', type=int, nargs='+', default=[1])
 p.add_argument('--horizons', type=int, nargs='+', default=[24, 96])
-p.add_argument('--backbones', nargs='+', default=['mlp', 'itr'], help='mlp itr affine centred')
+p.add_argument('--backbones', nargs='+', default=['mlp', 'itr'], help='mlp itr affine centred tmamba')
 p.add_argument('--windows', type=int, default=700, help='evenly spaced test windows')
 p.add_argument('--out', help='runs that are in this file already are skipped')
 p.add_argument('--fills', help='file that keeps the filled windows for the next call')
@@ -168,6 +171,24 @@ def train(kind, backbone, H, seed):
     return net.eval()
 
 
+class Mamba:
+    def __init__(self, H, seed):
+        sys.path.insert(0, os.environ['TMAMBA'])
+        from tmamba import TMamba
+        from tmamba.data import Series
+        from tmamba.train import fit
+        data = Series(smooth.double().numpy(), clock.numpy(), DAY, L, H, (t1, t2, n))                  # the test part is empty: what `fit` says about it means nothing
+        self.mean, self.scale = smooth[:t1].double().mean(0).float(), smooth[:t1].double().std(0, unbiased=False).float()
+        torch.manual_seed(seed)
+        self.model = TMamba(L, H, N, DAY)
+        self.found = {k: v for k, v in fit(self.model, data, seed=seed).items() if k in ('epoch', 'share', 'belief', 'found', 'seconds')}
+        self.model.eval()
+
+    def __call__(self, x, t):
+        """filled window x [B, L, N], its first step t [B] -> [B, H, N]"""
+        return torch.cat([self.model((w - self.mean) / self.scale, s) for w, s in zip(x.split(64), t.split(64))]) * self.scale + self.mean
+
+
 class Linear:
     def __init__(self, H, centred, ridge=1e-2):
         self.H, self.centred = H, centred
@@ -194,9 +215,11 @@ class Linear:
 # the fills of the test windows -----------------------------------------------------------------------------------------------------------
 later = smooth[t1:t2], clock[t1:t2]
 repairs = {name: Repair(L, N, n_neighbours=k).identify(smooth[:t1], clock[:t1], calendar, later) for name, k in (('repair, own', 0), ('repair', 7))}
-starts = torch.linspace(t2 - L, n - L - max(a.horizons), a.windows).long()
+starts = torch.linspace(t2 - L, n - L - max(96, *a.horizons), a.windows).long()                       # the same windows for every horizon up to 96
 if a.fills and os.path.exists(a.fills):
     fills = torch.load(a.fills, weights_only=True)
+    kept = take(SEEN, starts, 0, L)
+    assert all(w.shape == kept.shape and torch.equal(w[kept], take(X, starts, 0, L)[kept]) for w in fills.values()), 'the file belongs to other windows'
 else:
     fills = {}
     for s in starts:
@@ -223,8 +246,11 @@ with torch.no_grad():
             for H in a.horizons:
                 if (backbone, H, seed) in done:
                     continue
-                linear = backbone in ('affine', 'centred')
-                if linear:
+                alone = backbone in ('affine', 'centred', 'tmamba')      # no second network that is trained with gaps
+                if backbone == 'tmamba':
+                    with torch.enable_grad():
+                        frozen = Mamba(H, seed)
+                elif alone:
                     frozen = Linear(H, backbone == 'centred')
                 else:
                     with torch.enable_grad():
@@ -233,10 +259,10 @@ with torch.no_grad():
                 y, known = take(X, starts, L, L + H), take(SEEN, starts, L, L + H).float()
                 x = take(X, starts, -L, L) * before
                 out = {name: frozen(w, starts) for name, w in fills.items()}
-                out.update({} if linear else {kind: forecast(kind, nets[kind], x, before, starts) for kind in ('masked', 'cyclic')})
+                out.update({} if alone else {kind: forecast(kind, nets[kind], x, before, starts) for kind in ('masked', 'cyclic')})
                 error = {k: torch.stack([((q - y) ** 2 * known).sum(1), ((q - y).abs() * known).sum(1)]) for k, q in out.items()}          # [2, windows, N]
                 count = known.sum(1)
-                row = dict(backbone=backbone, H=H, seed=seed, windows=len(starts), groups={}, blocks={})
+                row = dict(backbone=backbone, H=H, seed=seed, windows=len(starts), groups={}, blocks={}, **({'found': frozen.found} if backbone == 'tmamba' else {}))
                 for g, some in groups.items():
                     row['groups'][g] = dict(series=int(some.sum()), **{k: [round((e[i] * some).sum().item() / (count * some).sum().item(), 5) for i in (0, 1)]
                                                                         for k, e in error.items()})
