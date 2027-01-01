@@ -1,0 +1,16 @@
+{"what": "update", "seconds": 5.4381000154535286e-05, "start": 0.0014569884988304693, "multiplications": 5071, "parameters": 2952}
+{"what": "chronos-3-tiny", "context": 2048, "seconds": 0.01293802431257518, "batch": 16, "operations": 2622301728, "parameters": 24742254}
+{"what": "chronos-3-tiny", "context": 8192, "seconds": 0.05093816325006628, "batch": 4, "operations": 10478758176, "parameters": 24742254}
+{"what": "chronos-3-mini", "context": 2048, "seconds": 0.024699766999674466, "batch": 4, "operations": 6198451488, "parameters": 46430990}
+{"what": "chronos-3-mini", "context": 8192, "seconds": 0.09203330199989068, "batch": 4, "operations": 24245493792, "parameters": 46430990}
+{"what": "chronos-3-small", "context": 2048, "seconds": 0.07841625931257568, "batch": 16, "operations": 28326185760, "parameters": 155645134}
+{"what": "chronos-3-small", "context": 8192, "seconds": 0.2965992120007286, "batch": 1, "operations": 109679431200, "parameters": 155645134}
+{"what": "chronos-2-small", "context": 2048, "seconds": 0.027395476250035244, "batch": 16, "operations": 7708799872, "parameters": 27934624}
+{"what": "chronos-2-small", "context": 8192, "seconds": 0.11350405299981503, "batch": 4, "operations": 31083279232, "parameters": 27934624}
+{"what": "chronos-2", "context": 2048, "seconds": 0.09692771537493172, "batch": 16, "operations": 33473431296, "parameters": 119477664}
+{"what": "chronos-2", "context": 8192, "seconds": 0.3661494029984169, "batch": 1, "operations": 131842213632, "parameters": 119477664}
+{"what": "timesfm-2.5", "context": 2048, "seconds": 0.1842355979997592, "batch": 4, "operations": 60020490240, "parameters": 231289280}
+{"what": "timesfm-2.5", "context": 8192, "seconds": 0.7527387150003051, "batch": 1, "operations": 250148290560, "parameters": 231289280}
+{"what": "toto-2", "context": 2048, "seconds": 0.037747038250017795, "batch": 16, "operations": 2887340032, "parameters": 21915584}
+{"what": "toto-2", "context": 8192, "seconds": 0.1541004627501934, "batch": 4, "operations": 11263234048, "parameters": 21915584}
+{"what": "tirex", "context": 2048, "seconds": 0.1268578112500336, "batch": 16, "operations": 4863393792, "parameters": 35291200}

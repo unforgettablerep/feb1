@@ -123,3 +123,63 @@
 骨干模型,2612.26191,PhiMixer: Forecast-Origin Phase Conditioning for Long-Term Time-Series Forecasting,2026-12-16,"36 pages, 5 figures, 12 tables",https://arxiv.org/abs/2612.26191
 骨干模型,2612.32872,TVTS: Learning Time-Varying Dynamics and Directed Cross-Variable Dependencies for Multivariate Time Series Forecasting,2026-12-20,,https://arxiv.org/abs/2612.32872
 骨干模型,2601.13768,vLinear: A Powerful Linear Model for Multivariate Time Series Forecasting,2026-01-20,,https://arxiv.org/abs/2601.13768
+基础模型：更新旧预测、少调用,1910.05101,Rapid adjustment and post-processing of temperature forecast trajectories,2019-10-11,,https://arxiv.org/abs/1910.05101
+基础模型：更新旧预测、少调用,2510.12271,The Living Forecast: Evolving Day-Ahead Predictions into Intraday Reality,2025-10-14,,https://arxiv.org/abs/2510.12271
+基础模型：更新旧预测、少调用,2610.17075,Nearest Neighbor Functional Curve Completion for Intraday Probabilistic Revisions of Renewable Generation Forecasts,2026-10-12,,https://arxiv.org/abs/2610.17075
+基础模型：更新旧预测、少调用,2612.23306,Ask Twice: Turning a Frozen Quantile Forecaster into a Path Generator,2026-12-14,"24 pages, 5 figures, 23 tables",https://arxiv.org/abs/2612.23306
+基础模型：更新旧预测、少调用,2510.02224,Efficiently Generating Correlated Sample Paths from Multi-step Time Series Foundation Models,2025-10-02,,https://arxiv.org/abs/2510.02224
+基础模型：更新旧预测、少调用,2609.25980,Interweaving Marginals into Multivariate Sample Paths: Training-Free Dependence Construction for Probabilistic Time Series Foundation Models,2026-09-22,,https://arxiv.org/abs/2609.25980
+基础模型：更新旧预测、少调用,2510.19345,Foundation Model Forecasts: Form and Function,2025-10-22,"28 pages, 3 figures",https://arxiv.org/abs/2510.19345
+基础模型：更新旧预测、少调用,2612.14237,Rolling KV Caches for Efficient Streaming Inference of Time-Series Foundation Models,2026-12-09,,https://arxiv.org/abs/2612.14237
+基础模型：更新旧预测、少调用,2612.34053,Unlocking Prefix Sharing in Time Series Foundation Models,2026-12-21,,https://arxiv.org/abs/2612.34053
+基础模型：更新旧预测、少调用,2607.01204,TiRex-2: Generalizing TiRex to Multivariate Data and Streaming,2026-07-01,Accepted as an oral at the 40th Conference on Neural Information Processing Systems (NeurIPS 2026),https://arxiv.org/abs/2607.01204
+基础模型：更新旧预测、少调用,2502.12920,Lightweight Online Adaption for Time Series Foundation Model Forecasts,2025-02-18,"9 pages, Published at ICML 2025",https://arxiv.org/abs/2502.12920
+基础模型：更新旧预测、少调用,2606.14222,Learning the Context of Errors: Black-Box Online Adaptation of Time Series Foundation Models,2026-06-12,Accepted by NeurIPS 2026,https://arxiv.org/abs/2606.14222
+基础模型：更新旧预测、少调用,2610.16433,ECHO: Correcting Time Series Foundation Model Forecasts with Historical Analogues and Errors,2026-10-12,"26 pages, 12 tables, 6 figures",https://arxiv.org/abs/2610.16433
+基础模型：更新旧预测、少调用,2601.20280,The Forecast After the Forecast: A Post-Processing Shift in Time Series,2026-01-28,30 Pages,https://arxiv.org/abs/2601.20280
+基础模型：更新旧预测、少调用,2610.29604,Local and Global Recursive Ridge Regression for Online Residual Correction of Frozen Multivariate Forecasters under Label Delay,2026-10-21,,https://arxiv.org/abs/2610.29604
+基础模型：更新旧预测、少调用,2605.18068,Teger: Spatiotemporal Covariance for Probabilistic Traffic Forecasting,2026-05-18,Accepted in TS-LIMITS @ NeurIPS 2026,https://arxiv.org/abs/2605.18068
+基础模型：更新旧预测、少调用,2501.04970,Battling the Non-stationarity in Time Series Forecasting via Test-time Adaptation,2025-01-09,Accepted at AAAI 2025,https://arxiv.org/abs/2501.04970
+基础模型：更新旧预测、少调用,2602.11550,TS-Memory: Plug-and-Play Memory for Time Series Foundation Models,2026-02-12,,https://arxiv.org/abs/2602.11550
+基础模型：更新旧预测、少调用,2610.00405,RACE: Residual-Aware Test-Time Adaptation for Neighbor-Rich Time-Series Foundation Model Forecasting,2026-09-30,25 pages including references and appendices; 8 figures,https://arxiv.org/abs/2610.00405
+基础模型：更新旧预测、少调用,2610.04827,GRAM: Correcting Frozen Time-Series Foundation Models via Graph-Retrieved Amplitude Memory,2026-10-04,,https://arxiv.org/abs/2610.04827
+基础模型：更新旧预测、少调用,2610.22872,"Look Back, Correct Forward: Error Feedback Calibration for Time Series Forecasting",2026-10-16,,https://arxiv.org/abs/2610.22872
+基础模型：更新旧预测、少调用,2608.30502,When the Martingale Never Stops Firing: Anytime-Valid Gating on Real Forecast Streams,2026-08-31,"7 pages, 2 figures, 4 tables",https://arxiv.org/abs/2608.30502
+基础模型：更新旧预测、少调用,2607.19659,Expert-Guided Forecast Editing for Time-Series Foundation Models,2026-07-22,preprint 34 pages,https://arxiv.org/abs/2607.19659
+基础模型：更新旧预测、少调用,2611.12955,Predictive Surprise as Self-Grounding Concept Bottleneck for Interpretable Time Series,2026-11-07,"Accepted at NeurIPS 2026, Main Track, Poster",https://arxiv.org/abs/2611.12955
+基础模型：更新旧预测、少调用,2510.04487,Forking-Sequences: Statistically and Computationally Efficient Multi-Horizon Forecasting with Reduced Volatility,2025-10-06,Published in Transactions on Machine Learning Research,https://arxiv.org/abs/2510.04487
+基础模型：更新旧预测、少调用,2106.06515,Probability Paths and the Structure of Predictions over Time,2021-06-11,,https://arxiv.org/abs/2106.06515
+基础模型：更新旧预测、少调用,2009.14799,MQTransformer: Multi-Horizon Forecasts with Context Dependent and Feedback-Aware Attention,2020-09-30,,https://arxiv.org/abs/2009.14799
+基础模型：更新旧预测、少调用,2609.28576,Time-Series Foundation Models That Understand Data Revisions,2026-09-23,,https://arxiv.org/abs/2609.28576
+基础模型：更新旧预测、少调用,2612.03125,Supporting Time Series and Tabular Foundation Models in BigQuery,2026-12-02,,https://arxiv.org/abs/2612.03125
+基础模型：现状与短板,2607.20002,A Survey of Post-Training in Time Series Foundation Models,2026-07-22,Accepted at TMLR,https://arxiv.org/abs/2607.20002
+基础模型：现状与短板,2610.02058,Foundations without Fundamentals: Zero-Shot Blind Spots in Time Series FMs,2026-10-01,,https://arxiv.org/abs/2610.02058
+基础模型：现状与短板,2611.39397,When Time Series Foundation Models Fail Under Cross-Channel Dependence,2026-11-29,,https://arxiv.org/abs/2611.39397
+基础模型：现状与短板,2612.10921,"Mind the Gap: Isolating, Assessing and Improving Cross-Variate In-Context Learning for Multivariate Time-Series Foundation Models",2026-12-07,"24 pages, 10 figures, 7 tables",https://arxiv.org/abs/2612.10921
+基础模型：现状与短板,2603.21828,CoRA: Boosting Time Series Foundation Models for Multivariate Forecasting through Correlation-aware Adapter,2026-03-23,,https://arxiv.org/abs/2603.21828
+基础模型：现状与短板,2602.22066,DualWeaver: Synergistic Feature Weaving Surrogates for Multivariate Forecasting with Univariate Time Series Foundation Models,2026-02-25,16 pages. Preprint,https://arxiv.org/abs/2602.22066
+基础模型：现状与短板,2502.10235,AdaPTS: Adapting Univariate Foundation Models to Probabilistic Multivariate Time Series Forecasting,2025-02-14,,https://arxiv.org/abs/2502.10235
+基础模型：现状与短板,2606.10798,CITRAS-FM: Tiny Time Series Foundation Model for Covariate-Informed Zero-Shot Forecasting,2026-06-09,Accepted to EUSIPCO 2026. Code available at https://github.com/hitachi-ais/citras-fm,https://arxiv.org/abs/2606.10798
+基础模型：现状与短板,2610.08118,Attenuated in-context identification in time-series foundation models: diagnosis under counterfactual inputs and repair by synthetic forced-system fine-tuning,2026-10-06,"12 pages, 4 figures, 5 tables",https://arxiv.org/abs/2610.08118
+基础模型：现状与短板,2610.31869,"Forecasting Associations, Not Interventions: A Preregistered Causal Audit of Covariate-Aware Time Series Foundation Models",2026-10-22,"21 pages, 11 figures, 12 tables",https://arxiv.org/abs/2610.31869
+基础模型：现状与短板,2610.13676,On the Encoding of Calendar Features in Covariate-Informed Time Series Foundation Models,2026-10-09,,https://arxiv.org/abs/2610.13676
+基础模型：现状与短板,2612.46637,Understanding the Role of History in Time Series Foundation Models,2026-12-29,,https://arxiv.org/abs/2612.46637
+基础模型：现状与短板,2602.01605,Universal Redundancies in Time Series Foundation Models,2026-02-02,,https://arxiv.org/abs/2602.01605
+基础模型：现状与短板,2612.37067,"Context in Periods, Not Steps: Training-Free Detrending for Zero-Shot Foundation Models in Solar and Load Forecasting",2026-12-10,"15 pages, 6 figures, 8 tables",https://arxiv.org/abs/2612.37067
+基础模型：现状与短板,2606.07457,Time series Foundation Models based on Physics-Informed Synthetic Histories for Cold-Start Photovoltaic Forecasting,2026-06-05,To be published in the 2nd ICML Workshop on Foundation Models for Structured Data,https://arxiv.org/abs/2606.07457
+基础模型：现状与短板,2603.00629,Adapt Data to Model: Adaptive Transformation Optimization for Domain-shared Time Series Foundation Models,2026-02-28,Published as a conference paper at ICLR 2026,https://arxiv.org/abs/2603.00629
+基础模型：现状与短板,2609.34786,Instance-Adaptive Prompts as Context for Time-Series Foundation Models,2026-09-28,,https://arxiv.org/abs/2609.34786
+基础模型：现状与短板,2612.44540,Limited Relative Precision in Time Series Foundation Models: A Diagnosis on Nearly Deterministic Series,2026-12-28,"29 pages, 10 figures, 20 tables",https://arxiv.org/abs/2612.44540
+基础模型：现状与短板,2610.13208,How Much Computation Does Every Forecast Need? Structured Block Skipping in Two Time-Series Foundation Models,2026-10-09,,https://arxiv.org/abs/2610.13208
+基础模型：现状与短板,2601.12785,Distilling Time Series Foundation Models for Efficient Forecasting,2026-01-19,Accepted by ICASSP-2026,https://arxiv.org/abs/2601.12785
+基础模型：现状与短板,2611.25171,A Verifier from the Past: Test-Time Compute for Time Series Foundation Models,2026-11-18,"43 pages, 10 figures",https://arxiv.org/abs/2611.25171
+基础模型：现状与短板,2612.45532,Recursive Inference for Test-Time Compute Allocation in Time-Series Foundation Models,2026-12-28,"32 pages, 10 figures",https://arxiv.org/abs/2612.45532
+基础模型：现状与短板,2601.17376,Diversified Scaling Inference in Time Series Foundation Models,2026-01-24,"23 pages, 16 figures, 9 tables",https://arxiv.org/abs/2601.17376
+基础模型：现状与短板,2611.03592,Evaluating Uncertainty Calibration in Probabilistic Time Series Foundation Models,2026-11-02,40th Conference on Neural Information Processing Systems (NeurIPS 2026). Track on Evaluations and Datasets,https://arxiv.org/abs/2611.03592
+基础模型：现状与短板,2610.41100,QUAL: Quantile Alignment Improves Zero-Shot Time-Series Foundation Models,2026-10-30,Accepted at the NeurIPS 2026 Workshop on Foundation Models for Temporal Systems: From Forecasting to World Modeling,https://arxiv.org/abs/2610.41100
+基础模型：现状与短板,2609.28582,SGA: Uncertainty Quantification for Multi-Step Forecasting in Time Series Foundation Models,2026-09-23,,https://arxiv.org/abs/2609.28582
+基础模型：现状与短板,2606.11625,TimeRouter: Efficient and Adaptive Routing of Time-Series Foundation Models,2026-06-10,,https://arxiv.org/abs/2606.11625
+基础模型：现状与短板,2511.05460,Synapse: Adaptive Arbitration of Complementary Expertise in Time Series Foundational Models,2025-11-07,"19 pages, 7 figures, 4 tables",https://arxiv.org/abs/2511.05460
+基础模型：更新旧预测、少调用,2611.16934,Time Flies When You Parallelise: Pareto-efficient Time Series Foundation Models with Linear Recurrences,2026-11-12,,https://arxiv.org/abs/2611.16934
+基础模型：更新旧预测、少调用,2605.24381,The Complexity Router: Cost-Aware Foundation Model Deployment for Time Series Forecasting,2026-05-23,"7 pages, 3 figures, 8 tables. Accepted at the 4th Workshop on Large Language and Foundation Models (WLLFM 2026), IEEE International Conference on Big Data (IEEE BigData 2026). Code: https://github.com/kavin-soni/timeseries-zeroshot-eval",https://arxiv.org/abs/2605.24381
+基础模型：更新旧预测、少调用,2511.18191,Accelerating Time Series Foundation Models with Speculative Decoding,2025-11-22,,https://arxiv.org/abs/2511.18191
