@@ -30,7 +30,8 @@ p.add_argument('--seeds', type=int, nargs='+', default=[1])
 p.add_argument('--horizons', type=int, nargs='+', default=[24, 96])
 p.add_argument('--backbones', nargs='+', default=['mlp', 'itr'])
 p.add_argument('--windows', type=int, default=700, help='evenly spaced test windows')
-p.add_argument('--out')
+p.add_argument('--out', help='runs that are in this file already are skipped')
+p.add_argument('--fills', help='file that keeps the filled windows for the next call')
 a = p.parse_args()
 torch.set_num_threads(1)
 L, DAY, begin = 96, 24, time.time()
@@ -168,12 +169,17 @@ def train(kind, backbone, H, seed):
 later = smooth[t1:t2], clock[t1:t2]
 repairs = {name: Repair(L, N, n_neighbours=k).identify(smooth[:t1], clock[:t1], calendar, later) for name, k in (('repair, own', 0), ('repair', 7))}
 starts = torch.linspace(t2 - L, n - L - max(a.horizons), a.windows).long()
-fills = {}
-for s in starts:
-    for name, w in usual_fills(X[s - L: s + L][None], SEEN[s - L: s + L], DAY).items():
-        fills.setdefault(name, []).append(w[:, L:])
-fills = {k: torch.cat(v) for k, v in fills.items()}
-fills.update({k: f(take(X, starts, -L, L), starts - L, take(SEEN, starts, -L, L), calendar) for k, f in repairs.items()})
+if a.fills and os.path.exists(a.fills):
+    fills = torch.load(a.fills, weights_only=True)
+else:
+    fills = {}
+    for s in starts:
+        for name, w in usual_fills(X[s - L: s + L][None], SEEN[s - L: s + L], DAY).items():
+            fills.setdefault(name, []).append(w[:, L:])
+    fills = {k: torch.cat(v) for k, v in fills.items()}
+    fills.update({k: f(take(X, starts, -L, L), starts - L, take(SEEN, starts, -L, L), calendar) for k, f in repairs.items()})
+    if a.fills:
+        torch.save(fills, a.fills)
 window, before = take(SEEN, starts, 0, L), take(SEEN, starts, -L, L).float()
 share = 1 - window.float().mean(1)                                       # of the missing values, [windows, N]
 silent = (~window).flip(1).float().cumprod(1).sum(1)                     # so many steps before the forecast origin the last value was observed
@@ -184,10 +190,13 @@ print(f'{n} hours, {N} series, {100 * (1 - SEEN.float().mean()):.1f} % missing; 
 
 # errors ----------------------------------------------------------------------------------------------------------------------------------
 block = torch.arange(len(starts)) * 10 // len(starts)                    # ten parts of the test period, for a rough idea of the noise
+done = {(r['backbone'], r['H'], r['seed']) for r in map(json.loads, open(a.out))} if a.out and os.path.exists(a.out) else set()
 with torch.no_grad():
     for seed in a.seeds:
         for backbone in a.backbones:
             for H in a.horizons:
+                if (backbone, H, seed) in done:
+                    continue
                 with torch.enable_grad():
                     nets = {kind: train(kind, backbone, H, seed) for kind in ('frozen', 'masked', 'cyclic')}
                 y, known = take(X, starts, L, L + H), take(SEEN, starts, L, L + H).float()
