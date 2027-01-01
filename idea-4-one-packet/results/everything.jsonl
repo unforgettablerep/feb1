@@ -16,3 +16,4 @@
 {"data": "PEMS04", "H": 96, "forecaster": "T-Mamba", "code": "everything", "seed": 0, "budget": 1536, "complete": {"val": [0.08451, 0.1837], "test": [0.09961, 0.19588]}, "packet": {"val": [0.08303, 0.18174], "test": [0.09742, 0.19359]}}
 {"data": "Solar", "H": 96, "forecaster": "T-Mamba", "code": "everything", "seed": 0, "budget": 1536, "complete": {"val": [0.13622, 0.17091], "test": [0.16975, 0.19694]}, "packet": {"val": [0.13333, 0.17041], "test": [0.16542, 0.19664]}}
 {"data": "ECL", "H": 96, "forecaster": "T-Mamba", "code": "everything", "seed": 0, "budget": 1536, "complete": {"val": [0.10535, 0.19328], "test": [0.12878, 0.21927]}, "packet": {"val": [0.10307, 0.19198], "test": [0.12521, 0.2167]}}
+{"data": "Traffic", "H": 96, "forecaster": "T-Mamba", "code": "everything", "seed": 0, "budget": 1536, "complete": {"val": [0.34346, 0.21549], "test": [0.40028, 0.24545]}, "packet": {"val": [0.33951, 0.21339], "test": [0.39634, 0.24435]}}
