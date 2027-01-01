@@ -37,6 +37,7 @@ p.add_argument('--horizons', type=int, nargs='+', default=[24, 96])
 p.add_argument('--backbones', nargs='+', default=['mlp', 'itr'], help='mlp itr affine centred tmamba')
 p.add_argument('--windows', type=int, default=700, help='evenly spaced test windows')
 p.add_argument('--out', help='runs that are in this file already are skipped')
+p.add_argument('--nets', default='', help='folder that keeps the trained networks; a network that is there is not trained again')
 p.add_argument('--fills', help='file that keeps the filled windows for the next call')
 a = p.parse_args()
 torch.set_num_threads(1)
@@ -132,9 +133,13 @@ def take(series, s, lo, hi):
     return series[s[:, None] + torch.arange(lo, hi)]
 
 
+def network(kind, backbone, H):
+    return (MLP if backbone == 'mlp' else ITransformer)(L if kind == 'frozen' else 2 * L, H)
+
+
 def train(kind, backbone, H, seed):
     torch.manual_seed(seed)
-    net = (MLP if backbone == 'mlp' else ITransformer)(L if kind == 'frozen' else 2 * L, H)
+    net = network(kind, backbone, H)
     optimizer, best, bad, slow = torch.optim.Adam(net.parameters(), lr=5e-4), (1e9, None), 0, 1 if kind == 'frozen' else 2
 
     def error(s, generator=None):
@@ -171,6 +176,18 @@ def train(kind, backbone, H, seed):
     return net.eval()
 
 
+def stored(name, make):
+    """what `make` returns, from the folder --nets if it is there"""
+    path = a.nets and os.path.join(a.nets, name + '.pt')
+    if path and os.path.exists(path):
+        return torch.load(path, weights_only=True)
+    out = make()
+    if path:
+        os.makedirs(a.nets, exist_ok=True)
+        torch.save(out, path)
+    return out
+
+
 class Mamba:
     def __init__(self, H, seed):
         sys.path.insert(0, os.environ['TMAMBA'])
@@ -181,7 +198,8 @@ class Mamba:
         self.mean, self.scale = smooth[:t1].double().mean(0).float(), smooth[:t1].double().std(0, unbiased=False).float()
         torch.manual_seed(seed)
         self.model = TMamba(L, H, N, DAY)
-        self.found = {k: v for k, v in fit(self.model, data, seed=seed).items() if k in ('epoch', 'share', 'belief', 'found', 'seconds')}
+        self.found, state = stored(f'tmamba_{H}_{seed}', lambda: ({k: v for k, v in fit(self.model, data, seed=seed).items() if k in ('epoch', 'share', 'belief', 'found', 'seconds')}, self.model.state_dict()))
+        self.model.load_state_dict(state)
         self.model.eval()
 
     def __call__(self, x, t):
@@ -254,7 +272,10 @@ with torch.no_grad():
                     frozen = Linear(H, backbone == 'centred')
                 else:
                     with torch.enable_grad():
-                        nets = {kind: train(kind, backbone, H, seed) for kind in ('frozen', 'masked', 'cyclic')}
+                        nets = {kind: network(kind, backbone, H) for kind in ('frozen', 'masked', 'cyclic')}
+                        for kind, net in nets.items():
+                            net.load_state_dict(stored(f'{backbone}_{H}_{seed}_{kind}', lambda: train(kind, backbone, H, seed).state_dict()))
+                            net.eval()
                     frozen = lambda w, t: forecast('frozen', nets['frozen'], w, None, t)
                 y, known = take(X, starts, L, L + H), take(SEEN, starts, L, L + H).float()
                 x = take(X, starts, -L, L) * before

@@ -1,4 +1,4 @@
-"""Prints every table of the report from ../results/*.jsonl (Markdown).      python tables.py [linear networks patchtst real tmamba incomplete cost]"""
+"""Prints every table of the report from ../results/*.jsonl (Markdown).      python tables.py [linear networks high patchtst real tmamba incomplete cost]"""
 import collections
 import json
 import math
@@ -81,6 +81,26 @@ def networks():
             compare(increase([(r['data'], r['mse_mae']) for r in rows], lambda e: e['complete']['frozen'][0]), names, 'frozen + repair')
 
 
+def high():
+    """the highest 20 % of the values of every variate are missing (networks.py --high)"""
+    rows = [r for r in read('learned_fill.jsonl') if 'high' in r]
+    if not rows:
+        return
+    names = [('frozen + mean', '填训练均值'), ('frozen + forward', '沿用最后一个值'), ('frozen + linear', '线性插值'), ('frozen + seasonal', '复制相邻周期'),
+             ('masked', '带缺测训练（掩码 + 补零）'), ('cyclic', '带缺测训练（掩码 + 周期均值）'), ('frozen + learned', '学习型插补'),
+             ('frozen + repair, own', '修补，只用本通道'), ('frozen + repair', '**修补，网络不动**')]
+    print('| 做法 | MSE 的增加 | 修补比它好的数据集 | 补值的平均偏差（标准差为 1） |\n|---|---|---|---|')
+    for key, label in names:
+        ratio = [r['high']['mse'][key] / r['high']['complete'] for r in rows]
+        wins = sum(r['high']['mse']['frozen + repair'] < r['high']['mse'][key] for r in rows)
+        bias = [r['high']['bias'][key[9:]] for r in rows] if key.startswith('frozen') else []
+        print(f'| {label} | {pct(100 * (math.exp(sum(map(math.log, ratio)) / len(ratio)) - 1))} | ' + ('—' if key == 'frozen + repair' else f'{wins}/{len(rows)}')
+              + ' | ' + (f'{sum(bias) / len(bias):+.2f}'.replace('-', '−') if bias else '—') + ' |')
+    print('\n| 数据集 | 缺测比例 | 线性插值 | 学习型插补 | 修补 |\n|---|---|---|---|---|')
+    for r in rows:
+        print(f"| {r['data']} | {100 * r['high']['missing']:.0f}% | " + ' | '.join(pct(100 * (r['high']['mse'][k] / r['high']['complete'] - 1)) for k in ('frozen + linear', 'frozen + learned', 'frozen + repair')) + ' |')
+
+
 def tmamba():
     rows = read('tmamba.jsonl')
     names = [('mean', '填训练均值'), ('forward', '沿用最后一个值'), ('linear', '线性插值'), ('seasonal', '复制相邻周期'), ('older window', '改从最后一个完整窗口预测'),
@@ -156,6 +176,19 @@ def real():
         some = [r for r in read('real_gaps_linear.jsonl') if r['backbone'] == backbone]
         for key, label in (('mean', '填训练均值'), ('seasonal', '复制相邻周期'), ('repair', '**修补**')):
             print(f'| {title} | {label} | ' + ' | '.join(change(some, g, key) for g, _ in groups) + ' |')
+    mamba = read('real_gaps_tmamba.jsonl')
+    if mamba:
+        print('\n| T‑Mamba | ' + ' | '.join(label for _, label in groups) + ' |\n|' + '---|' * (len(groups) + 1))
+        for key, label in names:
+            if key in mamba[0]['groups']['complete']:
+                print(f'| {label} | ' + ' | '.join(change(mamba, g, key) for g, _ in groups) + ' |')
+    every = [('小型 MLP', 'mlp'), ('小型 iTransformer', 'itr'), ('线性，先减去窗口均值', 'centred'), ('线性，窗口原样输入', 'affine'), ('T‑Mamba 第二版', 'tmamba')]
+    every = [(title, [r for r in rows + read('real_gaps_linear.jsonl') + mamba if r['backbone'] == k]) for title, k in every]
+    every = [(title, some) for title, some in every if some]
+    print('\n| 完整窗口的 MSE | ' + ' | '.join(title for title, _ in every) + ' |\n|' + '---|' * (len(every) + 1))
+    for H in (24, 96):
+        cells = [[r['groups']['complete']['linear'][0] for r in some if r['H'] == H] for _, some in every]
+        print(f'| 预测 {H} 步 | ' + ' | '.join(f'{sum(v) / len(v):.3f}' if v else '—' for v in cells) + ' |')
 
 
 def cost():
@@ -164,6 +197,6 @@ def cost():
 
 
 if __name__ == '__main__':
-    for name in sys.argv[1:] or ['linear', 'networks', 'patchtst', 'real', 'tmamba', 'incomplete', 'cost']:
+    for name in sys.argv[1:] or ['linear', 'networks', 'high', 'patchtst', 'real', 'tmamba', 'incomplete', 'cost']:
         print(f'\n## {name}')
         globals()[name]()

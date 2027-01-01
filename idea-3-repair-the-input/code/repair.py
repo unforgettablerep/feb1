@@ -8,9 +8,24 @@ and a complete window stays as it is.  The conditional mean has a closed form in
 
 S contains the lag covariances of the variate and of its nearest neighbours.  Gaps, single values, late arrival, different delays of the
 variates and variates that are out of order are one and the same formula; only the set of observed entries differs.
+
+A sensor that has been recalibrated or replaced no longer follows the training part, and its old statistics would pull the fills to the old
+values.  So a variate is checked before it is repaired: if what was observed is farther from the calendar than `limit` standard deviations (root
+mean square), its gaps are interpolated, which is the conditional mean for a random walk, and no other variate relies on it.
 """
 import torch
 import torch.nn as nn
+
+
+def interpolate(x, seen):
+    """x, seen [M, T] -> straight lines between the observed values, constant before the first and after the last one"""
+    end = x.shape[1]
+    step = torch.arange(end, device=x.device).expand_as(x)
+    before = torch.where(seen, step, -1).cummax(1).values
+    after = torch.where(seen, step, end).flip(1).cummin(1).values.flip(1)
+    a, b = torch.where(before < 0, after, before), torch.where(after == end, before, after)
+    share = torch.where(b > a, (step - a) / (b - a).clamp(min=1), 0.0)
+    return x.gather(1, a) * (1 - share) + x.gather(1, b) * share
 
 
 class Repair(nn.Module):
@@ -20,16 +35,17 @@ class Repair(nn.Module):
     n_neighbours  most correlated variates that help, inside of the window
     shrink        covariances between different variates are less certain than those within a variate: they are multiplied by 1 - shrink
     ridge         variance of the noise of single values
+    limit         a variate that is farther from its calendar than so many standard deviations has left the statistics of the training part
     LEVELS        candidates for the variance by which the level of a variate moves after the training part, in addition to how it moved
                   within it.  Every variate takes the one that repairs hidden gaps of later data best, see `_choose_level`
     """
     LEVELS = (0.0, 0.1, 0.3, 1.0, 3.0, 10.0)
 
-    def __init__(self, seq_len, n_vars, n_neighbours=7, history=None, shrink=0.3, ridge=1e-3):
+    def __init__(self, seq_len, n_vars, n_neighbours=7, history=None, shrink=0.3, ridge=1e-3, limit=3.0):
         super().__init__()
         near, history = 1 + min(n_neighbours, n_vars - 1), seq_len if history is None else history
         size = history + seq_len
-        self.seq_len, self.size, self.shrink, self.ridge = seq_len, size, shrink, ridge
+        self.seq_len, self.size, self.shrink, self.ridge, self.limit = seq_len, size, shrink, ridge, limit
         self.register_buffer("near", torch.zeros(n_vars, near, dtype=torch.long))                      # the variate itself comes first
         self.register_buffer("cov", torch.zeros(n_vars, near, near, 2 * size - 1))                     # E r_i(t) r_j(t + lag), lag = 1 - size .. size - 1
         self.register_buffer("level", torch.zeros(n_vars))
@@ -72,6 +88,11 @@ class Repair(nn.Module):
                                  for g in (self.seq_len // 8, self.seq_len // 4, self.seq_len // 2, self.seq_len)))
             self.level[some] = torch.tensor(self.LEVELS, device=r.device)[torch.stack(error).argmin(0)]
 
+    def strange(self, r, seen):
+        """r [B, size, N]: deviations from the calendar, 0 where nothing was observed -> [B, N], True if the variate has left its statistics"""
+        power = self.cov[:, 0, 0, self.size - 1].double() + self.level
+        return r.square().sum(1) > self.limit ** 2 * power * seen.sum(1)
+
     def moments(self, i):
         """second moments of [variate i and its neighbours, history and window each], flattened"""
         level = torch.diag(self.level[self.near[i]]).repeat_interleave(self.size, 0).repeat_interleave(self.size, 1)
@@ -97,9 +118,11 @@ class Repair(nn.Module):
         c = calendar(t0[:, None] + torch.arange(self.size, device=x.device))
         r = torch.where(seen, x - c, 0.0).double()
         out = r[:, window].clone()
+        strange = self.strange(r, seen)
+        trusted = seen & ~strange[:, None]
         for i in (~seen[:, window]).flatten(0, 1).any(0).nonzero()[:, 0].tolist():
             s, near = self.moments(i), self.near[i]
-            known, value = (v[:, :, near].transpose(1, 2).flatten(1) for v in (seen, r))
+            known, value = (v[:, :, near].transpose(1, 2).flatten(1) for v in (trusted, r))
             known = known & self.useful.flatten()
             patterns, which = known.unique(dim=0, return_inverse=True)   # one system of equations per pattern, not per window
             for k, o in enumerate(patterns):
@@ -107,4 +130,8 @@ class Repair(nn.Module):
                 if len(u) and o.any():                                   # otherwise nothing is missing, or nothing is known: the calendar
                     o, rows = o.nonzero()[:, 0], (which == k).nonzero()[:, 0]
                     out[rows[:, None], u, i] = value[rows][:, o] @ self.weights(s, o, u + self.size - self.seq_len)
-        return torch.where(seen[:, window], x[:, window], (out + c[:, window]).to(x.dtype))
+        out = (out + c[:, window]).to(x.dtype)
+        if strange.any():
+            b, i = strange.nonzero(as_tuple=True)
+            out[b, :, i] = interpolate(x[b, :, i], seen[b, :, i])[:, window]
+        return torch.where(seen[:, window], x[:, window], out)
