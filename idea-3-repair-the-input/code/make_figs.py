@@ -51,7 +51,7 @@ def lanes(ax, values, series, title, most):
         ax.axhline(b - .5, color='#f0f0f0', lw=.8, zorder=1)
     for (key, colour, label), dy in zip(series, np.linspace(.27, -.27, len(series))):
         rows = [(values[key][p], b + dy) for p, b in zip(NAMES, y) if p in values[key]]
-        ax.scatter([min(v, most) for v, _ in rows], [b for _, b in rows], s=64, color=colour, edgecolor='white', lw=1.5, zorder=3, label=label, clip_on=False)
+        ax.scatter([v for v, _ in rows], [b for _, b in rows], s=64, color=colour, edgecolor='white', lw=1.5, zorder=3, label=label)
         if key == series[-1][0]:
             for v, b in rows:
                 ax.text(max(v, 0) + most * .022, b, f'{v:+.1f}%', va='center', fontsize=9.5, zorder=4)
@@ -62,6 +62,11 @@ def lanes(ax, values, series, title, most):
     ax.set_ylim(-.6, len(NAMES) - .4)
     ax.set_xlabel('测试 MSE 相对完整输入的增加（%，越靠左越好）')
     ax.set_title(title, loc='left', fontsize=11.5)
+
+
+def limit(panels, series):
+    """end of the axis: no value is cut off, the same axis for all panels"""
+    return 20 * math.ceil(max(v for values in panels for s in series for v in values.get(s[0], {}).values()) / 20 + .1)
 
 
 def means(rows, base):
@@ -79,10 +84,10 @@ rows = read('networks.jsonl')
 series = [('frozen + linear', ORANGE, '线性插值'), ('cyclic', AQUA, '专门带缺测训练的网络'), ('older', YELLOW, '改从最后一个完整窗口预测'), ('frozen + repair', BLUE, '修补输入，网络不动（本文）')]
 panels = [(b, title) for b, title in (('mlp', '小型 MLP'), ('itr', '小型 iTransformer')) if any(r['backbone'] == b for r in rows)]
 fig, axes = plt.subplots(1, len(panels), figsize=(3.6 + 4.6 * len(panels), 5.6), sharey=True, squeeze=False)
-for ax, (backbone, title) in zip(axes[0], panels):
-    some = [r for r in rows if r['backbone'] == backbone]
-    n = len({r['data'] for r in some})
-    lanes(ax, means([(r['data'], r['mse_mae']) for r in some], lambda e: e['complete']['frozen'][0]), series, f'{title}（{n} 个数据集的几何平均）', 80)
+values = [means([(r['data'], r['mse_mae']) for r in rows if r['backbone'] == b], lambda e: e['complete']['frozen'][0]) for b, _ in panels]
+for ax, (backbone, title), v in zip(axes[0], panels, values):
+    n = len({r['data'] for r in rows if r['backbone'] == backbone})
+    lanes(ax, v, series, f'{title}（{n} 个数据集的几何平均）', limit(values, series))
 handles, labels = axes[0, 0].get_legend_handles_labels()
 fig.tight_layout(rect=(0, 0, 1, .87))
 fig.legend(handles, labels, frameon=False, ncol=4 if len(panels) > 1 else 2, loc='upper left', bbox_to_anchor=(.01, .95))
@@ -117,7 +122,8 @@ if rows:
     series = [('linear', ORANGE, '线性插值'), ('older window', YELLOW, '改从最后一个完整窗口预测'), ('repair', BLUE, '修补输入，模型不动（本文）')]
     fig, ax = plt.subplots(figsize=(8.4, 5.6))
     n = len({r['data'] for r in rows})
-    lanes(ax, means([(r['data'], r['errors']) for r in rows], lambda e: e['complete']['complete'][0]), series, '', 80)
+    values = means([(r['data'], r['errors']) for r in rows], lambda e: e['complete']['complete'][0])
+    lanes(ax, values, series, '', limit([values], series))
     handles, labels = ax.get_legend_handles_labels()
     fig.tight_layout(rect=(0, 0, 1, .87))
     fig.legend(handles, labels, frameon=False, ncol=3, loc='upper left', bbox_to_anchor=(.01, .94))

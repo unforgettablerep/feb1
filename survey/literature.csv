@@ -69,6 +69,9 @@
 缺测、迟到与停传（应用侧）,2107.03502,CSDI: Conditional Score-based Diffusion Models for Probabilistic Time Series Imputation,2021-07-07,NeurIPS 2021,https://arxiv.org/abs/2107.03502
 缺测、迟到与停传（应用侧）,2205.03318,Benchmarking Econometric and Machine Learning Methodologies in Nowcasting,2022-05-06,,https://arxiv.org/abs/2205.03318
 缺测、迟到与停传（应用侧）,2511.05980,Are Time-Indexed Foundation Models the Future of Time Series Imputation?,2025-11-08,"Transactions on Machine Learning Research, 2026",https://arxiv.org/abs/2511.05980
+缺测、迟到与停传（应用侧）,1706.04152,Learning to Detect Sepsis with a Multitask Gaussian Process RNN Classifier,2017-06-13,"Presented at 34th International Conference on Machine Learning (ICML 2017), Sydney, Australia",https://arxiv.org/abs/1706.04152
+缺测、迟到与停传（应用侧）,2203.04916,Monitoring Time Series With Missing Values: a Deep Probabilistic Approach,2022-03-09,,https://arxiv.org/abs/2203.04916
+缺测、迟到与停传（应用侧）,2203.08252,Wind energy forecasting with missing values within a fully conditional specification framework,2022-03-15,revision to International Journal of Forecasting,https://arxiv.org/abs/2203.08252
 先补后测的理论,2106.00311,What's a good imputation to predict with missing values?,2021-06-01,,https://arxiv.org/abs/2106.00311
 先补后测的理论,2407.19804,Imputation for prediction: beware of diminishing returns,2024-07-29,,https://arxiv.org/abs/2407.19804
 先补后测的理论,2002.00658,Linear predictor on linearly-generated data with missing values: non consistency and solutions,2020-02-03,,https://arxiv.org/abs/2002.00658

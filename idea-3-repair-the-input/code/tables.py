@@ -1,4 +1,4 @@
-"""Prints every table of the report from ../results/*.jsonl (Markdown).      python tables.py [linear networks patchtst tmamba incomplete cost]"""
+"""Prints every table of the report from ../results/*.jsonl (Markdown).      python tables.py [linear networks patchtst real tmamba incomplete cost]"""
 import collections
 import json
 import math
@@ -116,12 +116,38 @@ def incomplete():
         print(f'| {d} | ' + ' | '.join(f'{pct(v[(k, rounds[0])])} → {pct(v[(k, rounds[-1])])}' for k in names[1:]) + ' |')
 
 
+def real():
+    """real gaps: MSE against linear interpolation, on the series whose windows have gaps; geometric mean over horizons and seeds"""
+    rows = read('real_gaps.jsonl')
+    if not rows:
+        return
+    names = [('mean', '填训练均值'), ('forward', '沿用最后一个值'), ('seasonal', '复制相邻周期'), ('masked', '带缺测训练（掩码 + 补零）'), ('cyclic', '带缺测训练（掩码 + 周期均值）'),
+             ('repair, own', '修补，只用本通道'), ('repair', '**修补，网络不动**')]
+    groups = [('some missing', '有缺测'), ('10 % and more', '缺 10% 以上'), ('25 % and more', '缺 25% 以上'), ('last value missing', '最后一个值缺失'), ('last 6 missing', '最后 6 小时缺失'),
+              ('last 24 missing', '最后 24 小时缺失')]
+    print(f"{len(rows)} runs: " + ', '.join(sorted({f"{r['backbone']} H={r['H']}" for r in rows})) + f", seeds {sorted({r['seed'] for r in rows})}, {rows[0]['windows']} windows\n")
+    print('| 做法 | ' + ' | '.join(label for _, label in groups) + ' |\n|' + '---|' * (len(groups) + 1))
+    print('| 序列 × 窗口数 | ' + ' | '.join(str(rows[0]['groups'][g]['series']) for g, _ in groups) + ' |')
+    for key, label in names:
+        cells = []
+        for g, _ in groups:
+            v = [math.log(r['groups'][g][key][0] / r['groups'][g]['linear'][0]) for r in rows]
+            cells.append(pct(100 * (math.exp(sum(v) / len(v)) - 1)))
+        print(f'| {label} | ' + ' | '.join(cells) + ' |')
+    for key, _ in names[:-1] + [('linear', '')]:
+        print(f'  repair better than {key}: ' + ' '.join(str(sum(r['groups'][g]['repair'][0] < r['groups'][g][key][0] for r in rows)) for g, _ in groups) + f' of {len(rows)} runs')
+    for r in rows:
+        b = r['blocks']
+        print(f"  {r['backbone']} H={r['H']} seed {r['seed']}: last value missing, ten parts of the test period, repair / interpolation: "
+              + ' '.join(f'{x / y:.2f}' if y else '-' for x, y in zip(b['repair'], b['linear'])))
+
+
 def cost():
     for r in read('predicted_cost.jsonl'):
         print(f"  {r['data']:9s} correlation {r['correlation']:.3f}, largest measured increase {100 * max(o['measured'] for o in r['outages']):.0f}%")
 
 
 if __name__ == '__main__':
-    for name in sys.argv[1:] or ['linear', 'networks', 'patchtst', 'tmamba', 'incomplete', 'cost']:
+    for name in sys.argv[1:] or ['linear', 'networks', 'patchtst', 'real', 'tmamba', 'incomplete', 'cost']:
         print(f'\n## {name}')
         globals()[name]()
