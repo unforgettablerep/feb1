@@ -128,12 +128,12 @@ def extra(model, method, h, data=None):
 
 def models():
     """the same updater behind other foundation models"""
-    print('| 基础模型（历史长度） | 后 12 步：不更新 | 后 12 步：无参数规则 | 后 12 步：**Ours** | 后 96 步：不更新 | 后 96 步：无参数规则 | 后 96 步：**Ours** |\n|' + '---|' * 7)
+    print('| 基础模型（历史长度） | ' + ' | '.join(f'后 {h} 步：{k}' for h in (12, 96) for k in ('不更新', '无参数规则', '教科书公式', '**Ours**')) + ' |\n|' + '---|' * 9)
     done = {r['model'] for r in read('again.jsonl')}
     for name, L in [(MAIN, 2048), (MAIN, 8192)] + [(n, 2048) for n in NAMES if n != MAIN]:
         if f'{name}_{L}' in done:
-            v = [[extra(f'{name}_{L}', m, h) for m in ('old', 'rule', 'ours')] for h in (12, 96)]
-            print(f'| {NAMES[name]}（{L}） | ' + ' | '.join(('**{} / {}**' if j == 2 else '{} / {}').format(*map(pct, w)) for part in v for j, w in enumerate(part)) + ' |')
+            v = [[extra(f'{name}_{L}', m, h) for m in ('old', 'rule', 'textbook', 'ours')] for h in (12, 96)]
+            print(f'| {NAMES[name]}（{L}） | ' + ' | '.join(('**{} / {}**' if j == 3 else '{} / {}').format(*map(pct, w)) for part in v for j, w in enumerate(part)) + ' |')
 
 
 def single():
@@ -162,6 +162,7 @@ def ways():
     """other ways to keep the same forecasts fresh"""
     T = (('old', '不更新', '—'), ('kept', '把最新误差原样加到后面', '不用'), ('history', '以最新误差为条件，相关性取自历史（Baron 等的 copula）', '不用'),
          ('twice', '以最新误差为条件，相关性靠多问一次模型（Ask Twice）', '不用，但要多调用一次'), ('rule', '以最新误差为条件，相关性从扇形读出（本文的无参数规则）', '不用'),
+         ('textbook', '以全部误差为条件，相关性用教科书的 ψ 权公式从扇形读出（Box–Jenkins，加了稳定化）', '不用'),
          ('fading', '最新误差按固定速度衰减（水文里的自回归误差校正）', '要'), ('smooth', '平滑后的误差按固定速度衰减', '要'), ('raft', 'RAFT：逐步长回归（气象）', '要'),
          ('gauss', '以全部误差为条件，协方差从旧预测估计（The Living Forecast 的更新公式）', '要'),
          ('ours', '**Ours（一套权重）**', '不用'), ('own', '**Ours，再用该数据集的旧调用训练 300 步**', '要'))

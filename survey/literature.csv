@@ -183,3 +183,22 @@
 基础模型：更新旧预测、少调用,2611.16934,Time Flies When You Parallelise: Pareto-efficient Time Series Foundation Models with Linear Recurrences,2026-11-12,,https://arxiv.org/abs/2611.16934
 基础模型：更新旧预测、少调用,2605.24381,The Complexity Router: Cost-Aware Foundation Model Deployment for Time Series Forecasting,2026-05-23,"7 pages, 3 figures, 8 tables. Accepted at the 4th Workshop on Large Language and Foundation Models (WLLFM 2026), IEEE International Conference on Big Data (IEEE BigData 2026). Code: https://github.com/kavin-soni/timeseries-zeroshot-eval",https://arxiv.org/abs/2605.24381
 基础模型：更新旧预测、少调用,2511.18191,Accelerating Time Series Foundation Models with Speculative Decoding,2025-11-22,,https://arxiv.org/abs/2511.18191
+基础模型：更新旧预测、少调用,2611.34977,Rapid Corrections of Ensemble Forecasts using Radar Imagery - Preemptive Forecasting Using Flow-dependent Covariance Localization,2026-10-26,Revision 1 of QJRMS submission,https://arxiv.org/abs/2611.34977
+基础模型：更新旧预测、少调用,2609.12274,Ensemble Forecast Updates without Model Re-integration Based on Ultra-rapid Data Assimilation: Idealized Experiments with a Heavy Rainfall Case,2026-09-10,,https://arxiv.org/abs/2609.12274
+基础模型：更新旧预测、少调用,2509.23224,Leave No Observation Behind: Real-time Correction for VLA Action Chunks,2025-09-27,,https://arxiv.org/abs/2509.23224
+基础模型：更新旧预测、少调用,1812.00096,Intraday forecasts of a volatility index: Functional time series methods with dynamic updating,2018-11-30,"29 pages, 5 figures, To appear at the Annals of Operations Research",https://arxiv.org/abs/1812.00096
+基础模型：更新旧预测、少调用,2305.16531,Forecasting intraday financial time series with sieve bootstrapping and dynamic updating,2023-05-25,"25 pages, 10 figures, 2 tables",https://arxiv.org/abs/2305.16531
+基础模型：更新旧预测、少调用,2612.49791,Replay Boosting: Learning to Update Forecasts under Shared Shocks,2026-12-31,"25 pages, 22 charts and 5 figures",https://arxiv.org/abs/2612.49791
+用误差校正预测结果,2612.47692,A causal residual-state correction framework for industrial time-series forecasting: Coordinating observation feedback and operating-state constraints,2026-12-30,"50 pages, 9 figures. Supplementary material and companion data are included as ancillary files",https://arxiv.org/abs/2612.47692
+用误差校正预测结果,2609.30929,EPOC: Endpoint-Preserving Online Correction With Compressed Residual State for Multi-Horizon Time Series Forecasting,2026-09-25,"under review, IEEE Access",https://arxiv.org/abs/2609.30929
+用误差校正预测结果,2610.07834,FreshCast: Timely and Complementary Retrieval for Frozen Time Series Forecasters,2026-10-06,"13 pages, 4 figures, 6 tables, Work in progress",https://arxiv.org/abs/2610.07834
+用误差校正预测结果,2611.15413,MORA: Correcting Time Series Forecasts with Coarse Future Signals,2026-11-11,"39 pages, 7 figures",https://arxiv.org/abs/2611.15413
+用误差校正预测结果,2609.36926,State Transport Routing for Short-horizon Adaptation in Multi-horizon Photovoltaic Forecasting,2026-09-29,,https://arxiv.org/abs/2609.36926
+用误差校正预测结果,2602.22520,TEFL: Prediction-Residual-Guided Rolling Forecasting for Multi-Horizon Time Series,2026-02-26,,https://arxiv.org/abs/2602.22520
+用误差校正预测结果,2602.21757,Learning from Yesterday's Error: An Efficient Online Learning Method for Traffic Demand Prediction,2026-02-25,,https://arxiv.org/abs/2602.21757
+用误差校正预测结果,2209.05406,Residual Correction in Real-Time Traffic Forecasting,2022-09-12,Accepted to CIKM 2022,https://arxiv.org/abs/2209.05406
+用误差校正预测结果,2612.11406,ExoMend: Plug-in Residual Correction for Irregular Time Series Forecasting with Exogenous Variables,2026-12-07,,https://arxiv.org/abs/2612.11406
+用误差校正预测结果,2605.21088,Reviving Error Correction in Modern Deep Time-Series Forecasting,2026-05-20,27 pages,https://arxiv.org/abs/2605.21088
+用误差校正预测结果,2512.22428,Robust Residual Correction via Selective Deployment for Time Series Forecasting,2025-12-27,"18 pages. Accepted at NeurIPS 2026. Revised title, experimental analyses, and theoretical discussion",https://arxiv.org/abs/2512.22428
+用误差校正预测结果,2609.03937,RATL: Learning from Retrieved Residuals for Robust Multivariate Time-Series Forecasting,2026-09-03,,https://arxiv.org/abs/2609.03937
+用误差校正预测结果,2610.11165,CARE: A Lightweight Plug-in Gated Correction and Uncertainty-aware Module for Long-term Time Series Forecasting,2026-10-08,"15pages, 2figures",https://arxiv.org/abs/2610.11165

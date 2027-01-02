@@ -50,15 +50,48 @@ def best(x, choices, h):
     return min(choices, key=lambda c: float((x['old'] + simple(x, *c) - x['truth'])[..., :h].abs().mean()))
 
 
+def calm(u):
+    return (u / (1 + (.15 * u) ** 2).sqrt()).double()
+
+
 def gauss(past, x, noise=.1):
     """the classical update: covariance of the errors over all leads from past calls, then Gaussian conditioning"""
-    def calm(u):
-        return (u / (1 + (.15 * u) ** 2).sqrt()).double()
     U = calm(past['errors'] / past['sd'])
     C, u, out = U.T @ U / len(U), calm(x['errors'] / x['sd']), torch.zeros_like(x['old'])
     for j, k in enumerate(x['age'][0].tolist()):
         G = torch.linalg.solve(C[:k, :k] + noise * torch.eye(k).double(), C[:k, k:k + H])
         out[:, j] = ((u[:, :k] @ G) * x['sd'][:, k:k + H]).float()
+    return out
+
+
+def textbook(x, noise=.1):
+    """the textbook way (Box and Jenkins) with nothing but the fan.  If the errors are  e(j) = a(j) + psi(1) a(j-1) + psi(2) a(j-2) + ...,  a new a(j) moves the forecast for
+    i steps later by psi(i) a(j), and the variances grow by  V(i+1) - V(i) = psi(i)^2 V(1),  so the fan tells the weights.
+
+    Taken literally this explodes, because the fans of foundation models widen faster than linearly at first (psi > 1).  So the variances are replaced by their least concave
+    majorant: the weights then fall from 1 and the recursion is stable.  All surprises so far are used, by Gaussian conditioning as in gauss()"""
+    V = torch.from_numpy(majorant(x['sd'][:, :W + H].double().square().cummax(1)[0].numpy()))
+    psi = V.diff(dim=1, prepend=torch.zeros(len(V), 1).double())
+    psi, lag = (psi / psi[:, :1]).clamp(0, 1).sqrt(), torch.arange(W + H)[:, None] - torch.arange(W + H)
+    M = torch.where(lag >= 0, psi[:, lag.clamp(min=0)], 0.)
+    M = M / M.square().sum(-1, keepdim=True).sqrt()
+    C, u, out = M @ M.mT, calm(x['errors'] / x['sd']), torch.zeros_like(x['old'])
+    for j, k in enumerate(x['age'][0].tolist()):
+        G = torch.linalg.solve(C[:, :k, :k] + noise * torch.eye(k).double(), C[:, :k, k:k + H])
+        out[:, j] = ((u[:, None, :k] @ G)[:, 0] * x['sd'][:, k:k + H]).float()
+    return out
+
+
+def majorant(V):
+    """least concave function above (0, 0), (1, V1), (2, V2), ... for every row of V"""
+    out, lead = np.empty_like(V), np.arange(V.shape[1] + 1)
+    for row, v in zip(out, np.pad(V, ((0, 0), (1, 0)))):
+        top = [0]
+        for j in lead[1:]:
+            while len(top) > 1 and (v[top[-1]] - v[top[-2]]) * (j - top[-1]) <= (v[j] - v[top[-1]]) * (top[-1] - top[-2]):
+                top.pop()
+            top.append(j)
+        row[:] = np.interp(lead[1:], top, v[top])
     return out
 
 
@@ -104,7 +137,7 @@ def score(x, f):
 @torch.no_grad()
 def methods(a, data, nets):
     x = rows(a.calls, a.model, data)
-    F = {'old': x['old'], 'rule': x['old'] + rule(x), 'exact rule': x['old'] + rule(x, exact=True)} | {k: x['old'] + n(x) for k, n in nets.items()}
+    F = {'old': x['old'], 'rule': x['old'] + rule(x), 'exact rule': x['old'] + rule(x, exact=True), 'textbook': x['old'] + textbook(x)} | {k: x['old'] + n(x) for k, n in nets.items()}
     past = f'{a.calls}/{a.model}_{data}_train.npz'
     if (a.others or a.own) and os.path.exists(past):
         p = rows(a.calls, a.model, data, 'train')
